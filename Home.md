@@ -1,0 +1,38 @@
+### Installation and caveats
+
+This is a basic tutorial for the functionality in gselu.
+
+gselu stands for grids and strips electrode localization utility. The purpose of the program is to semi-automatically sort and extract the electrode locations for surface grids and strips. _At the moment the program does not deal with depth electrodes at all._ The current difficulty with depth electrodes lies in figuring out which electrodes are the true depth electrodes, and then not applying any transformations of the depth electrodes into surface space. Identifying the RAS coordinates of the depth electrodes using the same methods used here, however, is straightforward. I will deal with this issue soon.
+
+
+
+To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, and mne-python (which you can install with tools such as `pip` and `easy-install` into a scientific python distribution). Using the martinos center's cluster python installation satisfies this requirement (but set the environment variable ETS_TOOLKIT='qt4' on the cluster).
+
+
+### Basic usage
+
+Gselu basically takes two inputs: a CT image (in an image format nibabel can read such as .nii.gz or .mgz), and a freesurfer reconstruction (Note that gselu needs write permission to the freesurfer reconstruction as it will create some surface transformation files).
+
+Shown below is the main GUI. The CT image is specified in the box labeled "Ct scan" and the freesurfer reconstruction is specified in the boxes labeled "Subjects dir" and "Subject." The SUBJECTS_DIR and SUBJECT environment variables can alternately be set and these boxes will be populated automatically.
+
+![](http://techhouse.org/~nietzsche/gselu/gselu_main.png)
+
+The main pipeline in gselu is accessed by clicking "run pipeline". What this does is:
+* __Automatically extract the candidate electrode locations from the CT image.__ This is done by applying a threshold (which is set to a default intensity value but can be changed in the parameters menu) and then applying a simple spherical binary erosion kernel, and setting the candidate electrode locations as the center of mass of all suprathreshold clusters which result.
+* __Automatically register the CT and structural MR images__ using freesurfer's `mri_robust_register` which has an undocumented option to use minimize normalized mutual information as its global cost function. This does not always work perfectly, see the section on registration errors below.
+* __Use the registration matrix generated above to register the brain mask to the CT image and discard any candidate electrodes outside of the brain.__
+* __Automatically sort the electrodes into candidate grids and strips by using a priori information about the grid geometry.__ The grid geometry must be specified in the "Electrode geometry" boxes on the GUI, as shown in the above. Clicking on the arrows will allow you to add more or fewer grids to this list. It is okay to not specify all of the grids here, they will just not be sorted automatically. The algorithm to sort the electrodes into geometrically plausible grids is an algorithm we developed which incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily add electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
+* __Use freesurfer's conventions to translate the sorted electrodes to the surface space and use the Dykstra et al. 2012 algorithm to snap these electrodes to plausible surface coordinates.__
+* __Visualize the sorted grids and strips using mayavi and pysurfer__. Visualizations of the electrodes in the space of the surface, in snapped-to-surface coordinates, and in the space of the CT image are shown. The geometrical relationships can sometimes be more easily seen in the space of the CT image.
+
+An example of the completed pipeline is shown below:
+
+![](http://techhouse.org/~nietzsche/gselu/gselu_main.png)
+
+As you can see, for this subject the procedure works pretty well, at least on this particular subject. However, there are some minor errors. While we intend to develop some semi-automated corrections for these errors, the main purpose of our program is to provide an interactive GUI to allow the user to quickly identify and correct these errors.
+
+Where the gui says "add/remove electrodes from", we select the drop down menu and select a grid. When you select a grid, the software will show you which grid it is talking about by indicating the color and geometry of that grid:
+
+![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
+
+The best way for me to demonstrate this functionality is with a short video:
