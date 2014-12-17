@@ -15,7 +15,7 @@ Gselu basically takes two inputs: a CT image (in an image format nibabel can rea
 
 Shown below is the main GUI. The CT image is specified in the box labeled "Ct scan" and the freesurfer reconstruction is specified in the boxes labeled "Subjects dir" and "Subject." The SUBJECTS_DIR and SUBJECT environment variables can alternately be set and these boxes will be populated automatically.
 
-![](http://techhouse.org/~nietzsche/gselu/gselu_main.png)
+![](http://techhouse.org/~nietzsche/gselu/gselu_blank.png)
 
 The main pipeline in gselu is accessed by clicking "run pipeline". What this does is:
 * __Automatically extract the candidate electrode locations from the CT image.__ This is done by applying a threshold (which is set to a default intensity value but can be changed in the parameters menu) and then applying a simple spherical binary erosion kernel, and setting the candidate electrode locations as the center of mass of all suprathreshold clusters which result.
