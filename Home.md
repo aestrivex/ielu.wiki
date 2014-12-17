@@ -36,3 +36,21 @@ Where the gui says "add/remove electrodes from", we select the drop down menu an
 ![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
 
 The best way for me to demonstrate this functionality is with a short video:
+
+https://www.youtube.com/watch?v=ooFYdK1LR0k
+
+### Registration error
+
+The registration procedure we use does not always work. Here is one subject in which it failed:
+
+![](http://techhouse.org/~nietzsche/gselu/badreg.png)
+
+The CT is shown in purple, while the MRI is shown in grayscale. If you look carefully, you can see that they do not align. The most prominent purple lines show the position of the skull, which is not aligned with the position of the skull in the MRI.
+
+This view is shown with freeview, bundled with freesurfer, simply showing the CT image registered to the MR space overlaid on the MRI.
+
+The most problematic area of the automated procedure so far is the registration quality between the CT and MR images, which produced something unusable for a number of subjects we tested. Thus, if your electrodes look like they are completely in the wrong place, check the registration quality first. If you have a better registration matrix using more sophisticated methods, you can specify the exact registration matrix (which should be a matrix that numpy reads as either .npy or .txt) in the GUI (this might be buggy).
+
+There is a large body of literature that describes how to do this problem, in theory. We are examining many of these solutions, but the math in many of them is quite complicated and it seems to us that the robustness of this technique is not perfect across all of these methods.
+
+We know that the registration is very sensitive to the quality and slice thickness of the CT image. Additionally we think -- we are guessing -- that the error is most prominent in CT images where the electrodes cause a significant streaking artifact. We are examining other algorithms that might fix this problem.
