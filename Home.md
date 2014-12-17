@@ -35,7 +35,11 @@ Where the gui says "add/remove electrodes from", we select the drop down menu an
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
 
-The best way for me to demonstrate this functionality is with a short video:
+When a grid is selected, you can add points to that grid by clicking on them in the 3D image.
+
+You can also assign the electrode names to the electrodes in the image by clicking on "Label manually".
+
+The easiest way for me to demonstrate this functionality is with a short video:
 
 https://www.youtube.com/watch?v=ooFYdK1LR0k
 
