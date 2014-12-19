@@ -58,3 +58,22 @@ The most problematic area of the automated procedure so far is the registration 
 There is a large body of literature that describes how to do this problem, in theory. We are examining many of these solutions, but the math in many of them is quite complicated and it seems to us that the robustness of this technique is not perfect across all of these methods.
 
 We know that the registration is very sensitive to the quality and slice thickness of the CT image. Additionally we think -- we are guessing -- that the error is most prominent in CT images where the electrodes cause a significant streaking artifact. We are examining other algorithms that might fix this problem.
+
+### Parameters and settings
+
+Changing the default settings may be necessary. The settings window shows a lot of text trying to explain what the various parameters do, but here is some more detail and practical usage.
+
+![](http://techhouse.org/~nietzsche/gselu/parameters.png)
+
+###### CT threshold
+This controls the threshold used to extract electrodes from the CT image. I haven't figured out a good way to automatically determine this value across images -- some people suggested things like "3 standard deviations above the mean value of the CT image." Unfortunately, the CT images vary extensively in their contrast quality and consequently this type of formula didn't work at all. Consequently, I recommend to check the CT images manually, and pick a value that is lower than the maximum intensity of the electrodes, but higher than almost all of the skull (including lots of noise from the skull at the very least causes the visualization to become cluttered and will often cause the sorting procedure to fail).
+
+###### Number of steps
+This controls the number of iterations used in the snapping algorithm described in (Dykstra et al. 2012). This number is not necessarily comparable to other implementations of this algorithm in other packages. In order to minimize the global cost function described in that paper, I use a simulated annealing algorithm with a specific (currently hard-coded) cooling schedule, which is a little different from the MATLAB implementation described in the paper which as best I can tell just uses a generic quadratic programming solver. If the points appear not to be aligned on the surface in an organized way, one option is to increase the number of iterations (however -- if the number of electrodes is very large it may not be enough to simply increase the number of iterations, it may additionally be necessary to adjust the parameters controlling the entire cooling schedule which could be added to this panel at some point. This is the kind of thing I hope to determine with more testing.) For testing, I set the number of iterations to be low so that the program runs faster even if the spatial accuracy is bad.
+
+###### Delta
+This "delta" parameter is the fitting parameter that I found to be the most important. What it does is, when
+trying to automatically determine the local grid geometry, there are several constraints having to do with angles and distances to known candidate points. The distance constraint is that the distance d between candidate electrodes, must be as follows: `f*(1-delta) < d < f*(1+delta)`, where f is the estimate of the common distance between electrodes on grid. Tweaking this parameter might provide better results.
+
+###### Epsilon, Rho, Rho variants
+Do not touch these parameters. A little experimentation has found that these values work reasonably well. Adjusting them a bit doesn't make a big difference.
