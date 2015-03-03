@@ -87,6 +87,7 @@ You can also identify what ROIs are contacted by specific electrodes. This proce
 However, click on the Estimate ROI contacts item from the menu. It will spit out a list of ROIs that are within a specified radius of the ROI, which the user can adjust. These ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. Simply write in the parcellation stem where it says parcellation, and the program will use that parcellation instead when extracting ROIs into the table.
 
 ### Registration error
+__This section is out of date but still applies, but we are working on it, we may have a solution very soon__
 
 The registration procedure we use does not always work. Here is one subject in which it failed:
 
@@ -100,17 +101,21 @@ The most problematic area of the automated procedure so far is the registration 
 
 There is a large body of literature that describes how to do this problem, in theory. We are examining many of these solutions, but the math in many of them is quite complicated and it seems to us that the robustness of this technique is not perfect across all of these methods.
 
-We know that the registration is very sensitive to the quality and slice thickness of the CT image. Additionally we think -- we are guessing -- that the error is most prominent in CT images where the electrodes cause a significant streaking artifact. We are examining other algorithms that might fix this problem.
+We know that the registration is very sensitive to the quality and slice thickness of the CT image. Images which are skewed and require a lot of resampling to do the registration seem to be the biggest problems. Additionally we are guessing that errors are most common in CT images where the electrodes cause a significant streaking artifact. We are examining other algorithms that might fix this problem.
 
-### Depth Electrodes
+### Snapping the ROIs to the surface
+The registration algorithms to coordinate the CT and MR images are imperfect, even when they work. In order to further correct for registration errors we utilize a snapping procedure described in Dykstra et al. (2012). This procedure is only effective on subdural electrodes placed on the surface, which can be localized as surface coordinates.
 
-gselu was built with surface grids and strips in mind, to use the snapping algorithm described in Dykstra et al. (2012). However in practice we will need to deal with depth electrode strips as well. We have developed a clunky workaround for the time being, see the "snapping enabled" option in the settings dialog. Disabling this option, will turn off the snapping so that the depth electrodes can be localized in volumetric space. These electrodes will be saved to labels with the correct RAS coordinates in volume, and with a placeholder surface vertex which means nothing.
+The snapping algorithm constructs imaginary springs between each pair of adjacent electrodes on the grid. These springs each have a preferred distance at which they like to exist; if the spring is stretched out too thinly then it exhibits a lot of potential energy, and if it is squished into a small distance it also contains a lot of potential energy. The snapping algorithm positions the electrodes along the cortical surface in such a way to search for the global minimum in a cost function that penalizes springs for having high potential energy, and penalizes electrodes from deviating too far from their starting location.
 
-If a patient is implanted with both surface and depth electrodes, there is currently no way to localize both of them at the same time inside gselu. You will have to localize the surface electrodes with the snapping enabled, and then disable the snapping to localize just the depth electrode strips. Note, running in one mode or the other will not stop the program from trying to fit the other type of strip geometry, but it will prevent the program from outputting the correct surface or volume coordinates for these strips, and may also result in depth electrodes being snapped to the surface for visualization.
+This procedure isn't perfect but works pretty well at reducing the registration error for some of the subdural grids.
 
-For now, this workaround makes it so that this problem is solved, and I will not be working on it until I have time or I hear from somebody using the software that this is an annoying problem which should be fixed.
+In the electrode window, each grid has a type which is set to either "depth" or "subdural". This type is set to "depth" by default; each grid must be manually set to "subdural".
+
+To execute the snapping procedure, click on the "snap electrodes" button on the main GUI. This will perform the snapping procedure on all of the electrodes included in the subdural grids.
 
 ### Parameters and settings
+__This section is out of date__
 
 Changing the default settings may be necessary. The settings window shows a lot of text trying to explain what the various parameters do, but here is some more detail and practical usage.
 
