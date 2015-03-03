@@ -54,7 +54,7 @@ This window shows the electrodes that have been assigned, whether automatically 
 
 You can do a number of things in this window, which are described by the options in this menu:
 
-![](http://techhouse.org/~nietzsche/gselu/electrode_menu.png)
+![](http://techhouse.org/~nietzsche/gselu/electrodes_menu.png)
 
 #####Manual or automatic labeling
 
