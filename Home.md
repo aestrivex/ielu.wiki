@@ -149,5 +149,5 @@ When unchecked, the program will automatically apply a binary erosion filter to 
 This "delta" parameter is the fitting parameter that I found to be the most important. What it does is, when
 trying to automatically determine the local grid geometry, there are several constraints having to do with angles and distances to known candidate points. The distance constraint is that the distance `d` between candidate electrodes, must be as follows: `f*(1-delta) < d < f*(1+delta)`, where f is the program's estimate of the fundamental distance between the electrodes on the individual grid being fit. Tweaking this parameter might provide better results, especially if you can see that the grid organization is either very ordered, or very erratic.
 
-##### Epsilon, Rho, Deformation constant
+##### Epsilon, Rho
 I suggest to not touch these.
