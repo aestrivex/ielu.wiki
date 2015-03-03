@@ -135,10 +135,12 @@ Does several additional transformations to map the brain into the CT space, and 
 
 The transformation from the CT image to the anatomical MRI, which is always calculated, as well as the reverse transformation from the CT to the MRI, are saved in `SUBJECTS_DIR/SUBJECT/mri/transforms`. The program will look for the transformations there and use existing saved transforms, unless the "overwrite existing transforms" option is checked.
 
-##### Zoom correction
-When enabled, uses an __experimental__ algorithm to do the registration. This algorithm attempts to manually resample in the direction of the slice acquisition to correct for errors in head shape. The automated algorithms in freesurfer to utilize mutual information cross modal imaging, often fail because they fail to resample to a correct shape.
+##### Registration procedure
+By default, CT and MR images are registered using an __experimental__ algorithm to do the registration. This algorithm attempts to manually resample in the direction of the slice acquisition to correct for errors in head shape. First this does a number of intermediate registrations to figure out what is the correct factor to resample by, and then does the resampling, and registers the resampled image. The resampling procedure takes ten to fifteen minutes.
 
-When checked, the registration step works by automatically figures out what is the correct factor to resample by, and then does the resampling, and registers the resampled image. If left unchecked, the resampling is skipped and the program will try to register the unadulterated CT image, which sometimes fails.
+If set to `regular MI registration`, the resampling is skipped and the program will try to register the unadulterated CT image, which sometimes fails in our experience, particularly when the head shape is skewed and the CT image is far from isotropic.
+
+When set to `no registration`, no registration is performed at all. This assumes a CT image which has already been manually registered to the subject's anatomical space.
 
 ##### Disable binary erosion
 When unchecked, the program will automatically apply a binary erosion filter to remove noise from the CT image. This procedure only works with fairly high resolution CT images; If the image is low resolution (e.g., 256 voxels isotropic or lower), this will cause the entire image to be eroded. Check to disable when working with high resolution images such as those manually registered to the anatomical space.
