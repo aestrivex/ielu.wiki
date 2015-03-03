@@ -119,16 +119,29 @@ __This section is out of date__
 
 Changing the default settings may be necessary. The settings window shows a lot of text trying to explain what the various parameters do, but here is some more detail and practical usage.
 
-![](http://techhouse.org/~nietzsche/gselu/parameters.png)
+![](http://techhouse.org/~nietzsche/gselu/params_new.png)
 
 ##### CT threshold
 This controls the threshold used to extract electrodes from the CT image. I haven't figured out a good way to automatically determine this value across images -- some people suggested things like "3 standard deviations above the mean value of the CT image." Unfortunately, the CT images vary extensively in their contrast quality and consequently this type of formula didn't work at all. Consequently, I recommend to check the CT images manually, and pick a value that is lower than the maximum intensity of the electrodes, but higher than almost all of the skull (including lots of noise from the skull at the very least causes the visualization to become cluttered and will often cause the sorting procedure to fail).
 
-##### Snapping enabled
-Deselecting this entirely turns off the snapping procedure described in (Dykstra et al. 2012). The electrode positions are thus present in Freesurfer RAS space, but not guaranteed to be a point on the pial surface. The purpose of this at the present time is the localization of depth electrodes. Label files can still be created for these electrodes. These label files will output the correct coordinates of the electrode in RAS, but will contain one vertex as with surface electrodes. Specifically, that vertex will be the meaningless placeholder lh vertex #0. It is suggested to only use this for depth electrode strips.
-
 ##### Number of steps
-This controls the number of iterations used in the snapping algorithm described in (Dykstra et al. 2012). This number is not necessarily comparable to other implementations of this algorithm in other packages. In order to minimize the global cost function described in that paper, I use a simulated annealing algorithm with a specific (currently hard-coded) cooling schedule, which is a little different from the MATLAB implementation described in the paper which as best I can tell just uses a generic quadratic programming solver. If the points appear not to be aligned on the surface in an organized way, one option is to increase the number of iterations (however -- if the number of electrodes is very large it may not be enough to simply increase the number of iterations, it may additionally be necessary to adjust the parameters controlling the entire cooling schedule which could be added to this panel at some point. This is the kind of thing I hope to determine with more testing.) For testing, I set the number of iterations to be low so that the program runs faster even if the spatial accuracy is bad.
+This controls the number of iterations used in the snapping algorithm described in (Dykstra et al. 2012). In order to minimize the global cost function described in that paper, I use a simulated annealing algorithm with a specific (currently hard-coded) pretty rapid cooling schedule. This is a little different from the MATLAB implementation described in the paper uses a generic quadratic programming solver. Increasing the number of iterations should increase the robustness of the fit at the cost of the computation time.
+
+##### Deformation constant
+This constant controls the global cost function in the snapping algorithm described in (Dykstra et al. 2012). This alters the weight of the deformation term, which controls the absolute distance between the candidate snapped point and the starting point. Setting it >1 will reduce the possible range of vertices the point could take (by penalizing vertices further away more heavily). Setting this <1 will loosen this constraint.
+
+##### Use ct mask
+Does several additional transformations to map the brain into the CT space, and use it as a mask to remove noise from the CT image outside of the brain. The transformation doesn't always work and takes a long time (up to 20 minutes) but doesn't have to be recalculated once its done.
+
+The transformation from the CT image to the anatomical MRI, which is always calculated, as well as the reverse transformation from the CT to the MRI, are saved in `SUBJECTS_DIR/SUBJECT/mri/transforms`. The program will look for the transformations there and use existing saved transforms, unless the "overwrite existing transforms" option is checked.
+
+##### Zoom correction
+When enabled, uses an __experimental__ algorithm to do the registration. This algorithm attempts to manually resample in the direction of the slice acquisition to correct for errors in head shape. The automated algorithms in freesurfer to utilize mutual information cross modal imaging, often fail because they fail to resample to a correct shape.
+
+When checked, the registration step works by automatically figures out what is the correct factor to resample by, and then does the resampling, and registers the resampled image. If left unchecked, the resampling is skipped and the program will try to register the unadulterated CT image, which sometimes fails.
+
+##### Disable binary erosion
+When unchecked, the program will automatically apply a binary erosion filter to remove noise from the CT image. This procedure only works with fairly high resolution CT images; If the image is low resolution (e.g., 256 voxels isotropic or lower), this will cause the entire image to be eroded. Check to disable when working with high resolution images such as those manually registered to the anatomical space.
 
 ##### Delta
 This "delta" parameter is the fitting parameter that I found to be the most important. What it does is, when
