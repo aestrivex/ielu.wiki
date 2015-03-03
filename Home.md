@@ -33,30 +33,58 @@ An example of the completed pipeline is shown below:
 
 As you can see, for this subject the procedure works pretty well, at least on this particular subject. However, there are some minor errors. While we intend to develop some semi-automated corrections for these errors, the main purpose of our program is to provide an interactive GUI to allow the user to quickly identify and correct these errors.
 
-Where the gui says "add/remove electrodes from", we select the drop down menu and select a grid. When you select a grid, the software will show you which grid it is talking about by indicating the color and geometry of that grid:
+Where the gui says "edit electrodes from grid", we select the drop down menu and select a grid. When you select a grid, the software will show you which grid it is talking about by indicating the color and geometry of that grid:
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
 
-When a grid is selected, you can add points to that grid by clicking on them in the 3D image.
+(In the above image, obviously it does not say "edit electrodes from grid". But it does in the latest version of the software.)
 
-You can also assign the electrode names to the electrodes in the image by clicking on "Label manually".
+When a grid is selected, you can add points to that grid by clicking on them in the 3D image.
 
 The easiest way for me to demonstrate this functionality is with a short video:
 
 https://www.youtube.com/watch?v=ooFYdK1LR0k
 
-####Automatic labeling
-We have added some experimental functionality that allows for the labeling to be done more automatically. Instead of specifying the label names for each electrode, you will only specify the label stem and three of the grid's corners. Corner 1 should be adjacent to corner 2 and corner 3, while corners 2 and 3 should be opposite one another.
+####Electrode window
+Click on the "examine electrodes" button to open the electrode window.
 
-If the strip geometry is 1xN, specifying three corners does not make sense. However, you should still specify three points. Corners 1, 2 and 3 should be the first three points starting from one endpoint of the line, such that corner 1 is at the endpoint, and the entire strip looks like `(C1,C2,C3,....)`. If the 1xN strip has fewer than three electrodes, specifying three points in the line is of course impossible, and manual labeling should be used instead.
+This window shows the electrodes that have been assigned, whether automatically or manually, to an individual grid.
 
-After automatic labeling, do click on the manual labeling window to examine the automatically assigned labels and make sure they look correct. In our testing it was pretty common for the program to get the solution almost right but to still make a few errors when reconstructing the geometry.
+![](http://techhouse.org/~nietzsche/gselu/electrode_window.png)
 
-###### Naming convention
-Currently there are only two naming conventions, for use with a grid and line. The "default" naming convention assumes that successive rows in a grid are increasing in number. The "line" naming convention assumes a 1xN strip. We obviously have the possibility in mind of adding additional possible naming conventions to deal with certain types of grids we have not seen yet.
+You can do a number of things in this window, which are described by the options in this menu:
 
-###### First axis
-"Standard" means, electrode numbers increase along the longer side first. That is, in an 8x6 grid with prefix "GR" such that the electrode names are of the form "GR1".."GR48", the electrode "GR8" is in the position (8,1) and not (2,2). To increase electrode numbers along the shorter side, use the "inverse" naming convention instead. When the grid is an NxN grid, the longer side is considered the axis of corner 1-corner 2, and the shorter side is the corner 1-corner 3 axis. The first axis parameter is irrelevant when specifying a line.
+![](http://techhouse.org/~nietzsche/gselu/electrode_menu.png)
+
+#####Manual or automatic labeling
+
+One way to assign names to the electrodes is to manually enter in the names, as is done in the video above. That will always be a possible way to assign the names.
+
+However, since that video was created we have additionally developed functionality which automatically tries to determine the names, based on less user input.
+
+Instead of specifying the label names for each electrode, you can specify a stem name (such as "medial_frontal_grid", or "GR", or "sqabblfleeb"; whatever). and three of the grid's corners. Corner 1 should be adjacent to corner 2 and corner 3, while corners 2 and 3 should be opposite one another. Then you can select from the options menu "Label automatically", and it will automatically try to determine the geometry configuration by fitting the points onto a plane and optimizing a fast constraint problem.
+
+The "naming convention" parameter of the grid controls whether the geometry of the grid specified is returned, or the transpose of that geometry. If the correct labels were not extracted because the axes were assigned to the wrong axes, just switch to the `reverse_grid` naming convention and label again.
+
+If the strip geometry is 1xN, specifying three corners does not make sense. However, you should still specify three points. Corners 1, 2 and 3 should be the first three points starting from one endpoint of the line, such that corner 1 is at the endpoint, and the entire strip looks like `(C1,C2,C3,....)`. If the 1xN strip has fewer than three electrodes, specifying three points in the line is of course impossible, and manual labeling should be used instead. You should also set the naming convention to `line`.
+
+After automatic labeling, you should examine the automatically assigned geometry and make sure it correct. In our testing it was pretty common for the program to get the solution almost right but to still make a few errors when reconstructing the geometry. You can use the Swap button to swap two items in the table which have reverse geometry of one another.
+
+#####Adding new points by linear interpolation
+
+It's uncommon for the automated procedure to totally fail to produce reasonable grids (if they did, you'll have to create some manually). But it's not uncommon for its grids to be pretty close, but miss a couple points.
+
+If this occurs, what you should do is deselect any points that are incorrect, and then create some new points whose locations are determined by linear interpolation of the existing points. Then, manually or automatically reconstruct the geometry for all correctly localized points.
+
+To use linear interpolation, first create a new point from the menu (or, with Qt, by right clicking on the side of the table). Specify the geometry of that missing point (that is, where in the grid it falls) and then click on the linear interpolation in the menu.
+
+This will cause a new point to be created and the visualization to reload.
+
+#####ROI identification
+
+You can also identify what ROIs are contacted by specific electrodes. This procedure is unlikely to be as reliable as using some other algorithms, because the registration procedure has a potentially very high error.
+
+However, click on the Estimate ROI contacts item from the menu. It will spit out a list of ROIs that are within a specified radius of the ROI, which the user can adjust. These ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. Simply write in the parcellation stem where it says parcellation, and the program will use that parcellation instead when extracting ROIs into the table.
 
 ### Registration error
 
