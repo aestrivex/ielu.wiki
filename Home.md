@@ -2,12 +2,13 @@
 
 This is a basic tutorial for the functionality in gselu.
 
-gselu stands for grids and strips electrode localization utility. The purpose of the program is to semi-automatically sort and extract the electrode locations for surface grids and strips. _At the moment the program does not deal with depth electrodes at all._ The current difficulty with depth electrodes lies in figuring out which electrodes are the true depth electrodes, and then not applying any transformations of the depth electrodes into surface space. Identifying the RAS coordinates of the depth electrodes using the same methods used here, however, is straightforward. I will deal with this issue soon.
+gselu stands for grids and strips electrode localization utility. The purpose of the program is to semi-automatically sort and extract the electrode locations for surface grids and strips, as well as for depth leads, so the name is effectively historical.
 
-
+However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis.
 
 To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, and mne-python (which you can install with tools such as `pip` and `easy-install` into a scientific python distribution). Using the martinos center's cluster python installation satisfies this requirement (but set the environment variable ETS_TOOLKIT='qt4' on the cluster).
 
+If you use any installation of anaconda, you should set the environment variable ETS_TOOLKIT='qt4'. It may also be helpful to set the environment variable QT_API which can be either 'pyqt' or 'pyside'. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
 
 ### Basic usage
 
