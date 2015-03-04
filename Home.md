@@ -33,6 +33,8 @@ An example of the completed pipeline is shown below:
 
 As you can see, for this subject the procedure works pretty well, at least on this particular subject. However, there are some minor errors. While we intend to develop some semi-automated corrections for these errors, the main purpose of our program is to provide an interactive GUI to allow the user to quickly identify and correct these errors.
 
+##### Adding and editing grids and strips
+
 Where the gui says "edit electrodes from grid", we select the drop down menu and select a grid. When you select a grid, the software will show you which grid it is talking about by indicating the color and geometry of that grid:
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
@@ -44,6 +46,10 @@ When a grid is selected, you can add points to that grid by clicking on them in 
 The easiest way for me to demonstrate this functionality is with a short video:
 
 https://www.youtube.com/watch?v=ooFYdK1LR0k
+
+It isn't intended to have the program automatically determine all of the grids and strips in the image. It's probably good to have the program determine all of NxM subdural grids in the image, but the program __cannot__ locate Nx1 strips automatically. These are -- hopefully -- fairly easy for the user to manually specify. To do so, the user should click on "add new grid", at which point a new grid using a distinct color will appear in the menu, and points can be added to it by clicking on them.
+
+(At some point after creating many grids, any new grids you create will have a randomly selected color. If this color is not a good color, simply ignore that grid and create another one).
 
 ####Electrode window
 Click on the "examine electrodes" button to open the electrode window.
