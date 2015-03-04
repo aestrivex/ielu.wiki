@@ -6,9 +6,9 @@ gselu stands for grids and strips electrode localization utility. The purpose of
 
 However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis.
 
-To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, and mne-python (which you can install with tools such as `pip` and `easy-install` into a scientific python distribution). Using the martinos center's cluster python installation satisfies this requirement (but set the environment variable ETS_TOOLKIT='qt4' on the cluster).
+To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, and mne-python (which you can install with tools such as `pip` and `easy-install` into a scientific python distribution). Using the martinos center's cluster python installation satisfies this requirement (but set the environment variable `ETS_TOOLKIT='qt4'` on the cluster).
 
-If you use any installation of anaconda, you should set the environment variable ETS_TOOLKIT='qt4'. It may also be helpful to set the environment variable QT_API which can be either 'pyqt' or 'pyside'. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
+If you use any installation of anaconda, you should set the environment variable `ETS_TOOLKIT='qt4'`. It may also be helpful to set the environment variable QT_API which can be either `'pyqt'` or `'pyside'`. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
 
 ### Basic usage
 
