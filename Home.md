@@ -120,6 +120,37 @@ In the electrode window, each grid has a type which is set to either "depth" or 
 
 To execute the snapping procedure, click on the "snap electrodes" button on the main GUI. This will perform the snapping procedure on all of the electrodes included in the subdural grids.
 
+### Saving and exporting electrode locations
+Each grid is saved into its own separate montage file. The montage file is a plaintext ASCII file which contains the grid names and the electrode locations at that grid.
+
+__The montage file should be saved with the extension `.sfp`__, which is not currently enforced by the software. However, if your montage file has an invalid file extension, MNE python will refuse to read it. This will be streamlined at some point later.
+
+The following code describes how to convert a montage file into a .fif file containing the iEEG data
+
+```
+# read in the raw file. The raw files I have worked with were all in .edf format, but MNE python has
+# readers for various formats
+ra = mne.io.read_raw_edf( raw_edf_file )
+
+# read the montage file
+# the read_montage function has some very awkward syntax -- it can only read absolute paths or
+# fully specified paths utilizing the path attribute. specifying
+# a relative path will not work. This is because the path attribute has a default directory in the MNE
+# python installation and is used to load different files containing device coordinates.
+montage = mne.channels.read_montage( montage_file, path=directory_containing_montage_file)
+
+# apply the electrode locations in the montage to the raw file
+mne.channels.apply_montage( ra.info, montage )
+
+# this function changes the channel type from EEG to sEEG in the mne data structure.
+# this is not strictly necessary as most analysis software ignores this attribute.
+# however it is important for loading data into the custom visualization tool inaivu because this tool allows
+# in princple the combination of visualizing noninvasive scalp EEG and invasive electrodes simultaneously.
+mne.channels.rename_channels( ra.info, dict((c, (c, 'seeg')) for c in montage.ch_names ))
+
+# save the result to a fif file
+ra.save( 'something.fif' )
+```
 ### Parameters and settings
 __This section is out of date__
 
