@@ -46,6 +46,7 @@ When a grid is selected, you can add points to that grid by clicking on them in 
 The easiest way for me to demonstrate this functionality is with a short video:
 
 https://www.youtube.com/watch?v=ooFYdK1LR0k
+https://www.youtube.com/watch?v=E2Ol9snQKEk
 
 It isn't intended to have the program automatically determine all of the grids and strips in the image. It's probably good to have the program determine all of NxM subdural grids in the image, but the program __cannot__ locate Nx1 strips automatically. These are -- hopefully -- fairly easy for the user to manually specify. To do so, the user should click on "add new grid", at which point a new grid using a distinct color will appear in the menu, and points can be added to it by clicking on them.
 
