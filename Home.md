@@ -108,7 +108,26 @@ The most problematic area of the automated procedure so far is the registration 
 
 There is a large body of literature that describes how to do this problem, in theory. We are examining many of these solutions, but the math in many of them is quite complicated and it seems to us that the robustness of this technique is not perfect across all of these methods.
 
-We know that the registration is very sensitive to the quality and slice thickness of the CT image. Images which are skewed and require a lot of resampling to do the registration seem to be the biggest problems. Additionally we are guessing that errors are most common in CT images where the electrodes cause a significant streaking artifact. We are examining other algorithms that might fix this problem.
+#### Fixing skewed registrations
+
+One of the main problems with registration that I have run into (especially on MGH data) is CT images which are skewed. That is, the dicom headers in the CT might indicate 1mm slice thickness, but the CT in actual fact appears to have a lower slice thickness. An example is shown below:
+
+![](http://techhouse.org/~nietzsche/gselu/ct_typical_skewed.png)
+
+In the image above, notice that the shape of the brain (after the visualization program freeview accounts for the voxel sizes indicated in the image header) is quite skewed. The image below shows a CT with a correct shape.
+
+![](http://techhouse.org/~nietzsche/gselu/ct_typical_good.png)
+
+A word of warning: I have no idea how common this problem is at other institutions. But it was so common in the data I was seeing collected from MGH that I specifically wrote routines to deal with it. Unfortunately, sometimes those routines are overzealous, and can take up to 15 minutes to run. Thus, it is important for the user to be able to make manual overrides.
+
+
+By default, there are three possible registration settings in the options menu.
+
+* Experimental shape correction -- assumes that the image is skewed and not in the correct shape in the Z direction only. Tries to use a complicated and clever algorithm to scale the image back to the correct shape in the Z direction. If the user specifies "override_zoom_factor" as anything other than 0; the program takes this as an override. This causes the program to resample the image to the correct shape based on the zoom factor provided. The zoom factor is a number which is an estimate of how skewed the image is; the image will subsequently be resampled by a factor of `1/zf` in the Z direction, and a factor of 1 in the X and Y directions. For the first image shown above, an approximately correct value of zf would be 1.3 (that is; the image is approximately 1.3 times larger than it should be in the Z direction). Remember that the program automatically tries to determine what is the correct value of zf; the user is able to override the program's choice here in case the registration does not make sense.
+* uncorrected MI registration -- Does vanilla mutual information based registration without the resampling described above. This is equivalent to manually setting a zoom factor of 1 (but saves the transformation separately from manually setting a zoom factor of 1.) This is important because sometimes the algorithm overzealously tries to do zoom factor corrections when the zoom factor is 1.
+* No registration -- Assumes the CT has already been manually registered to the freesurfer space.
+
+I recommend for the user to look at the CT images in freeview or fslview before running them and guesstimate what is the right zoom factor. A good guesstimate is usually good enough for the program to get it right. This is not a hard procedure if you get used to it.
 
 ### Snapping the ROIs to the surface
 The registration algorithms to coordinate the CT and MR images are imperfect, even when they work. In order to further correct for registration errors we utilize a snapping procedure described in Dykstra et al. (2012). This procedure is only effective on subdural electrodes placed on the surface, which can be localized as surface coordinates.
