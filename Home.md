@@ -88,19 +88,22 @@ We can see two errors in the grid above. One of these errors has an existing con
 The other error shows a point missing, and a different point taking its place. Conceptually, we should be able to fix this simply by linearly interpolating since we have the whole rest of the grid and its geometry fully specified.
 
 The steps for linear interpolation are as follows:
-# Create a new electrode using the menu item "Create blank electrode". This electrode doesn't know where it is yet.
-# Fill out the geometry for every electrode, and include the geometry of the electrode that is missing. (Note that you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments. This is useful to keep in mind; in the above situation, first calculate geometry, then remove the extra point and then create a new one and fix any outstanding geometry errors. This is faster than filling in the geometry manually.
-# When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
+
+1. Create a new electrode using the menu item "Create blank electrode". This electrode doesn't know where it is yet.
+2. Fill out the geometry for every electrode, and include the geometry of the electrode that is missing. (Note that you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments. This is useful to keep in mind; in the above situation, first calculate geometry, then remove the extra point and then create a new one and fix any outstanding geometry errors. This is faster than filling in the geometry manually.
+3. When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
 
 You can in practice only interpolate one electrode at a time. If you need to interpolate multiple electrodes, do them one at a time.
 
 #####Adding new points by direct tweaking
 
-Select the electrode to be modified and select "Manually modify electrode position" from the operations menu.
+Select the electrode to be modified and select `Manually modify electrode position` from the operations menu.
 
 This will bring up a 3-slice view of the brain centered around the position of the electrode. Left clicking will move the cursor around (and the electrode will disappear from view if you navigate far away from it) while right clicking will move the electrode to a new position.
 
-When you are satisfied that you have moved it to the right place, click on either "Confirm move electrode" or "move for postprocessing"
+![Looks like that electrode is in just the right place](http://techhouse.org/~nietzsche/gselu/panel2d_example.png)
+
+When you are satisfied that you have moved it to the right place, click on either `Confirm move electrode` or `move for postprocessing`
 
 * Move electrode : This option moves the electrode to a new location. This should be done before snapping; if snapping has been performed, the program will undo the snapping and will remove any ROIs that had been deemed in close proximity to this electrode.
 * Move for postprocessing : This option is intended for use after any snapping, and just to tweak electrode locations for pretty-picture purposes. ROIs in proximity to this electrode will not change (no matter how far the electrode is moved) and snapping will not be undone.
