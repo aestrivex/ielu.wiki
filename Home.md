@@ -81,11 +81,29 @@ After automatic labeling, you should examine the automatically assigned geometry
 
 It's uncommon for the automated procedure to totally fail to produce reasonable grids (if they did, you'll have to create some manually). But it's not uncommon for its grids to be pretty close, but miss a couple points.
 
-If this occurs, what you should do is deselect any points that are incorrect, and then create some new points whose locations are determined by linear interpolation of the existing points. Then, manually or automatically reconstruct the geometry for all correctly localized points.
+![One can see that there are minor errors in the grid selection algorithm](http://techhouse.org/~nietzsche/gselu/lininterp.png)
 
-To use linear interpolation, first create a new point from the menu (or, with Qt, by right clicking on the side of the table). Specify the geometry of that missing point (that is, where in the grid it falls) and then click on the linear interpolation in the menu.
+We can see two errors in the grid above. One of these errors has an existing control point that should have been included in the 8x6 grid but wasn't, so it is easy to deselect the wrong point and select the correct one instead.
 
-This will cause a new point to be created and the visualization to reload.
+The other error shows a point missing, and a different point taking its place. Conceptually, we should be able to fix this simply by linearly interpolating since we have the whole rest of the grid and its geometry fully specified.
+
+The steps for linear interpolation are as follows:
+# Create a new electrode using the menu item "Create blank electrode". This electrode doesn't know where it is yet.
+# Fill out the geometry for every electrode, and include the geometry of the electrode that is missing. (Note that you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments. This is useful to keep in mind; in the above situation, first calculate geometry, then remove the extra point and then create a new one and fix any outstanding geometry errors. This is faster than filling in the geometry manually.
+# When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
+
+You can in practice only interpolate one electrode at a time. If you need to interpolate multiple electrodes, do them one at a time.
+
+#####Adding new points by direct tweaking
+
+Select the electrode to be modified and select "Manually modify electrode position" from the operations menu.
+
+This will bring up a 3-slice view of the brain centered around the position of the electrode. Left clicking will move the cursor around (and the electrode will disappear from view if you navigate far away from it) while right clicking will move the electrode to a new position.
+
+When you are satisfied that you have moved it to the right place, click on either "Confirm move electrode" or "move for postprocessing"
+
+* Move electrode : This option moves the electrode to a new location. This should be done before snapping; if snapping has been performed, the program will undo the snapping and will remove any ROIs that had been deemed in close proximity to this electrode.
+* Move for postprocessing : This option is intended for use after any snapping, and just to tweak electrode locations for pretty-picture purposes. ROIs in proximity to this electrode will not change (no matter how far the electrode is moved) and snapping will not be undone.
 
 #####ROI identification
 
