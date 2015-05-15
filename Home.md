@@ -94,9 +94,8 @@ You can also identify what ROIs are contacted by specific electrodes. This proce
 However, click on the Estimate ROI contacts item from the menu. It will spit out a list of ROIs that are within a specified radius of the ROI, which the user can adjust. These ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. Simply write in the parcellation stem where it says parcellation, and the program will use that parcellation instead when extracting ROIs into the table.
 
 ### Registration error
-__This section is out of date but still applies, but we are working on it, we may have a solution very soon__
 
-The registration procedure we use does not always work. Here is one subject in which it failed:
+The registration procedures we use do not always work perfectly. Here is one subject in which it failed:
 
 ![](http://techhouse.org/~nietzsche/gselu/badreg.png)
 
@@ -104,9 +103,7 @@ The CT is shown in purple, while the MRI is shown in grayscale. If you look care
 
 This view is shown with freeview, bundled with freesurfer, simply showing the CT image registered to the MR space overlaid on the MRI.
 
-The most problematic area of the automated procedure so far is the registration quality between the CT and MR images, which produced something unusable for a number of subjects we tested. Thus, if your electrodes look like they are completely in the wrong place, check the registration quality first. If you have a better registration matrix using more sophisticated methods, you can specify the exact registration matrix (which should be a matrix that numpy reads as either .npy or .txt) in the GUI (this might be buggy).
-
-There is a large body of literature that describes how to do this problem, in theory. We are examining many of these solutions, but the math in many of them is quite complicated and it seems to us that the robustness of this technique is not perfect across all of these methods.
+Typically the main problem with the pipeline is the registration between the CT and MR images. I can't promise that this can be fixed in all cases, and there is a little bit of an art to swapping the parameters, but we have some tools and procedures to get around some of the common problems we observed.
 
 #### Fixing skewed registrations
 
@@ -125,7 +122,7 @@ By default, there are three possible registration settings in the options menu.
 
 * Experimental shape correction -- assumes that the image is skewed and not in the correct shape in the Z direction only. Tries to use a complicated and clever algorithm to scale the image back to the correct shape in the Z direction. If the user specifies "override_zoom_factor" as anything other than 0; the program takes this as an override. This causes the program to resample the image to the correct shape based on the zoom factor provided. The zoom factor is a number which is an estimate of how skewed the image is; the image will subsequently be resampled by a factor of `1/zf` in the Z direction, and a factor of 1 in the X and Y directions. For the first image shown above, an approximately correct value of zf would be 1.3 (that is; the image is approximately 1.3 times larger than it should be in the Z direction). Remember that the program automatically tries to determine what is the correct value of zf; the user is able to override the program's choice here in case the registration does not make sense.
 * uncorrected MI registration -- Does vanilla mutual information based registration without the resampling described above. This is equivalent to manually setting a zoom factor of 1 (but saves the transformation separately from manually setting a zoom factor of 1.) This is important because sometimes the algorithm overzealously tries to do zoom factor corrections when the zoom factor is 1.
-* No registration -- Assumes the CT has already been manually registered to the freesurfer space.
+* No registration -- Assumes the CT has already been manually registered to the freesurfer space. (This may be buggy).
 
 I recommend for the user to look at the CT images in freeview or fslview before running them and guesstimate what is the right zoom factor. A good guesstimate is usually good enough for the program to get it right. This is not a hard procedure if you get used to it.
 
