@@ -10,6 +10,8 @@ To run gselu requires a scientific python distribution such as anaconda or canop
 
 If you use any installation of anaconda, you should set the environment variable `ETS_TOOLKIT='qt4'`. It may also be helpful to set the environment variable QT_API which can be either `'pyqt'` or `'pyside'`. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
 
+*NOTE* At the moment I am in the process of removing dependency on matlab and replacing this with a python solution. Temporarily, for dural surface construction, this will require downloading the PyMCubes package which has to be manually compiled (the setup script does this). You will have to download the pymcubes source from github (https://github.com/aestrivex/PyMCubes) and run the setup script.
+
 ### Basic usage
 
 Gselu basically takes two inputs: a CT image (in an image format nibabel can read such as .nii.gz or .mgz), and a freesurfer reconstruction (Note that gselu needs write permission to the freesurfer reconstruction as it will create some surface transformation files).
