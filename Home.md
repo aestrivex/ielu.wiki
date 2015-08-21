@@ -6,11 +6,12 @@ gselu stands for grids and strips electrode localization utility. The purpose of
 
 However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis.
 
-To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, and mne-python (which you can install with tools such as `pip` and `easy-install` into a scientific python distribution). Using the martinos center's cluster python installation satisfies this requirement (but set the environment variable `ETS_TOOLKIT='qt4'` on the cluster).
+To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, mne-python, and pymcubes. You can easily install these dependencies with tools such as `pip` and `easy-install`. Using the martinos center's cluster python installation should generally satisfy these requirement.
 
 If you use any installation of anaconda, you should set the environment variable `ETS_TOOLKIT='qt4'`. It may also be helpful to set the environment variable QT_API which can be either `'pyqt'` or `'pyside'`. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
 
-*NOTE* At the moment I am in the process of removing dependency on matlab and replacing this with a python solution. Temporarily, for dural surface construction, this will require downloading the PyMCubes package which has to be manually compiled (the setup script does this). You will have to download the pymcubes source from github (https://github.com/aestrivex/PyMCubes) and run the setup script.
+*NOTE* At the moment the martinos center's python installation does not have pymcubes
+*NOTE* The GUI has been updated numerous times since this documentation was first created. The basic structure of the GUI is the same but some functionality has been moved from buttons to drop down menus because the GUI was becoming cluttered with many buttons, and the text on GUI buttons differs from what is shown in some of the images.
 
 ### Basic usage
 
