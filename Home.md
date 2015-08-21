@@ -93,7 +93,7 @@ The other error shows a point missing, and a different point taking its place. C
 The steps for linear interpolation are as follows:
 
 1. Create a new electrode using the menu item "Create blank electrode". This electrode doesn't know where it is yet.
-2. Fill out the geometry for every electrode, and include the geometry of the electrode that is missing. (Note that you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments. This is useful to keep in mind; in the above situation, first calculate geometry, then remove the extra point and then create a new one and fix any outstanding geometry errors. This is faster than filling in the geometry manually.
+2. Fill out the geometry for every electrode, and include the geometry of the electrode that is missing. (Note that you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments. This is useful to keep in mind; in the above situation, first calculate geometry, then remove the extra point and then create a new one and fix any outstanding geometry errors. This is faster than filling in the geometry manually). (Note that the geometry uses a CSVListEditor for filling in grids is a little wonky, and including brackets of any kind `([)]` will result in the GUI rejecting your input. It expects a comma-separated list of numbers, with no brackets).
 3. When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
 
 You can in practice only interpolate one electrode at a time. If you need to interpolate multiple electrodes, do them one at a time.
@@ -115,7 +115,9 @@ When you are satisfied that you have moved it to the right place, click on eithe
 
 You can also identify what ROIs are contacted by specific electrodes. This procedure is unlikely to be as reliable as using some other algorithms, because the registration procedure has a potentially very high error.
 
-However, click on the Estimate ROI contacts item from the menu. It will spit out a list of ROIs that are within a specified radius of the ROI, which the user can adjust. These ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. Simply write in the parcellation stem where it says parcellation, and the program will use that parcellation instead when extracting ROIs into the table.
+The ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. To adjust the parcellation and the error radius, you can edit these fields in the menu resulting from ''Settings -> Visualizations/Output''.
+
+The operation ''Tools -> Find Neighboring ROIs'' will do this for every electrode assigned to any grid.
 
 ### Registration error
 
