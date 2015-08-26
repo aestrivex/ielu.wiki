@@ -159,14 +159,14 @@ The snapping algorithm constructs imaginary springs between each pair of adjacen
 
 This procedure isn't perfect but works pretty well at reducing the registration error for some of the subdural grids.
 
-In the electrode window, each grid has a type which is set to either "depth" or "subdural". This type is set to "depth" by default; each grid must be manually set to "subdural".
+In the electrode window, each grid has a type which is set to either "depth" or "subdural". This type is set to "depth" by default; each grid to be snapped must be manually set to "subdural" in its electrode window.
 
 To execute the snapping procedure, click on the "snap electrodes" button on the main GUI. This will perform the snapping procedure on all of the electrodes included in the subdural grids.
 
 ### Saving and exporting electrode locations
 Each grid is saved into its own separate montage file. The montage file is a plaintext ASCII file which contains the grid names and the electrode locations at that grid.
 
-__The montage file should be saved with the extension `.sfp`__, which is not currently enforced by the software. However, if your montage file has an invalid file extension, MNE python will refuse to read it. This will be streamlined at some point later.
+__The montage file should be saved with the extension `.sfp`__, which is not currently enforced by the software. However, if your montage file has an invalid file extension, MNE python will refuse to read it. This might be streamlined at some point later.
 
 The following code describes how to convert a montage file into a .fif file containing the iEEG data
 
