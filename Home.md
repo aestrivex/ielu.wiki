@@ -1,40 +1,56 @@
-### Installation and caveats
-
 This is a basic tutorial for the functionality in gselu.
 
+### Overview
 gselu stands for grids and strips electrode localization utility. The purpose of the program is to semi-automatically sort and extract the electrode locations for surface grids and strips, as well as for depth leads, so the name is effectively historical.
 
 However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis.
 
-To run gselu requires a scientific python distribution such as anaconda or canopy. In addition, we depend on the open source python libraries pysurfer, nibabel, mne-python, and pymcubes. You can easily install these dependencies with tools such as `pip` and `easy-install`. Using the martinos center's cluster python installation should generally satisfy these requirement.
+#### Requirements and installation
+* a scientific python distribution such as anaconda or canopy
+* pysurfer
+* nibabel
+* mne-python
+* pymcubes.
+
+These are all open-source libraries. You can easily install them with tools such as `pip` and `easy-install`.
 
 If you use any installation of anaconda, you should set the environment variable `ETS_TOOLKIT='qt4'`. It may also be helpful to set the environment variable QT_API which can be either `'pyqt'` or `'pyside'`. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
 
-*NOTE* At the moment the martinos center's python installation does not have pymcubes
-*NOTE* The GUI has been updated numerous times since this documentation was first created. The basic structure of the GUI is the same but some functionality has been moved from buttons to drop down menus because the GUI was becoming cluttered with many buttons, and the text on GUI buttons differs from what is shown in some of the images.
+*NOTE* - The GUI has been updated numerous times since this documentation was first created. The basic structure of the GUI is the same but some functionality has been moved from buttons to drop down menus because the GUI was becoming cluttered. Text on GUI buttons differs from what is shown in some of the images.
+
+#### Martinos notes
+* Using the Martinos center's cluster python installation should generally satisfy these requirement.
+* At the moment the martinos center's python installation does not have pymcubes
 
 ### Basic usage
 
-Gselu basically takes two inputs: a CT image (in an image format nibabel can read such as .nii.gz or .mgz), and a freesurfer reconstruction (Note that gselu needs write permission to the freesurfer reconstruction as it will create some surface transformation files).
+Gselu basically takes two inputs: a CT image (in an image format nibabel can read such as .nii.gz or .mgz), and a freesurfer reconstruction *(Note that gselu needs write permission to the freesurfer reconstruction as it will create some surface transformation files)*.
 
 Shown below is the main GUI. The CT image is specified in the box labeled "Ct scan" and the freesurfer reconstruction is specified in the boxes labeled "Subjects dir" and "Subject." The SUBJECTS_DIR and SUBJECT environment variables can alternately be set and these boxes will be populated automatically.
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_blank.png)
 
 The main pipeline in gselu is accessed by clicking "run pipeline". What this does is:
-* __Automatically extract the candidate electrode locations from the CT image.__ This is done by applying a threshold (which is set to a default intensity value but can and should be changed in the parameters menu) and then applying a simple spherical binary erosion kernel, and setting the candidate electrode locations as the center of mass of all suprathreshold clusters which result.
-* __Automatically register the CT and structural MR images__ using freesurfer's `mri_robust_register` which has an undocumented option to use minimize normalized mutual information as its global cost function. This does not always work perfectly, see the section on registration errors below.
+* __Automatically extract the candidate electrode locations from the CT image.__
+    * This is done by applying a threshold (which is set to a default intensity value but can and should be change for each CT in the parameters menu) and then clustering them by applying a simple spherical binary erosion kernel. The center of mass for each cluster marks each candidate electrode location.
+* __Automatically register the CT and structural MR images__
+    * This uses freesurfer's `mri_robust_register` which has an undocumented option to use minimize normalized mutual information as its global cost function. *NOTE - This does not always work perfectly, see the section on registration errors below.*
 * __Use the registration matrix generated above to register the brain mask to the CT image and discard any candidate electrodes outside of the brain.__
-* __Automatically sort the electrodes into candidate grids and strips by using a priori information about the grid geometry.__ The grid geometry must be specified in the "Electrode geometry" boxes on the GUI, as shown in the above. Clicking on the arrows will allow you to add more or fewer grids to this list. It is okay to not specify all of the grids here, they will just not be sorted automatically. The algorithm to sort the electrodes into geometrically plausible grids is an algorithm we developed which incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily add electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
-* __Use freesurfer's conventions to translate the sorted electrodes to the surface space and use the Dykstra et al. 2012 algorithm to snap these electrodes to plausible surface coordinates.__
-* __Visualize the sorted grids and strips using mayavi and pysurfer__. Visualizations of the electrodes in the space of the surface, in snapped-to-surface coordinates, and in the space of the CT image are shown. The geometrical relationships can sometimes be more easily seen in the space of the CT image.
-* __Edit the sorted grids and strips__. In case the algorithms to automatically sort and extract the grids and strips did not work perfectly, the user can interactively adjust the solution before saving the output to a montage file.
+* __Automatically sort the electrodes into candidate grids and strips by using a priori information about the grid geometry.__
+    * The grid geometry must be specified in the "Electrode geometry" boxes on the GUI, as shown above. Clicking on the arrows will allow you to add more or fewer grids to this list.
+    * It is okay to not specify all of the grids here, they will just not be sorted automatically. The algorithm to sort the electrodes into geometrically plausible grids incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily adds electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
+* __Use freesurfer's conventions to translate the sorted electrodes to the surface space, then snap these electrodes to plausible surface coordinates.__
+    * This uses an iterative algorithm to snap electrodes to surface vertices. It is described in Dykstra et al. 2012
+* __Visualize the sorted grids and strips using mayavi and pysurfer__.
+    * Visualizations of the electrodes in the space of the surface, in snapped-to-surface coordinates, and in the space of the CT image are shown. The geometric relationships can sometimes be more easily seen in the space of the CT image.
+* __Edit the sorted grids and strips__.
+    * In case the algorithms for automatically sorting and extracting the grids/strips did not work perfectly, the user can interactively adjust the solution before saving the output to a montage file.
 
 An example of the completed pipeline is shown below:
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_main.png)
 
-As you can see, for this subject the procedure works pretty well, at least on this particular subject. However, there are some minor errors. While we intend to develop some semi-automated corrections for these errors, the main purpose of our program is to provide an interactive GUI to allow the user to quickly identify and correct these errors.
+As you can see, for this subject the procedure works pretty well. However, there are some minor errors. While we intend to develop some semi-automated corrections for these errors, the main purpose of our program is to provide an interactive GUI to allow the user to quickly identify and correct them.
 
 ##### Adding and editing grids and strips
 
@@ -51,9 +67,12 @@ The easiest way for me to demonstrate this functionality is with a short video:
 https://www.youtube.com/watch?v=ooFYdK1LR0k
 https://www.youtube.com/watch?v=E2Ol9snQKEk
 
-It isn't intended to have the program automatically determine all of the grids and strips in the image. It's probably good to have the program determine all of NxM subdural grids in the image, but the program __cannot__ locate Nx1 strips automatically. These are -- hopefully -- fairly easy for the user to manually specify. To do so, the user should click on "add new grid", at which point a new grid using a distinct color will appear in the menu, and points can be added to it by clicking on them.
+It isn't intended to have the program automatically determine all of the grids and strips in the image. It is useful to have the program determine all NxM subdural grids in the image, but the program __cannot__ locate Nx1 strips automatically. These are -- hopefully -- fairly easy for the user to manually specify.
 
-(At some point after creating many grids, any new grids you create will have a randomly selected color. If this color is not a good color, simply ignore that grid and create another one).
+#### Manually adding grids/strips
+To add a new grid / strip, the user should click on "add new grid", at which point a new grid using a distinct color will appear in the menu, and points can be added to it by clicking on them.
+
+_Note_ - At some point after creating many grids, any new grids you create will have a randomly selected color. If this color is not a good color, simply ignore that grid and create another one).
 
 ####Electrode window
 Click on the "examine electrodes" button to open the electrode window.
@@ -66,56 +85,77 @@ You can do a number of things in this window, which are described by the options
 
 ![](http://techhouse.org/~nietzsche/gselu/electrodes_menu.png)
 
-#####Manual or automatic labeling
+#####Labeling - Manual or automatic
 
-One way to assign names to the electrodes is to manually enter in the names, as is done in the video above. That will always be a possible way to assign the names.
+One way to assign names to the electrodes is to manually enter in the names, as is done in the video above.
 
 However, since that video was created we have additionally developed functionality which automatically tries to determine the names, based on less user input.
 
-Instead of specifying the label names for each electrode, you can specify a stem name (such as "medial_frontal_grid", or "GR", or "sqabblfleeb"; whatever). and three of the grid's corners. Corner 1 should be adjacent to corner 2 and corner 3, while corners 2 and 3 should be opposite one another. Then you can select from the options menu "Label automatically", and it will automatically try to determine the geometry configuration by fitting the points onto a plane and optimizing a fast constraint problem.
+Instead of specifying the label names for each electrode, you can specify a stem name (such as "medial_frontal_grid", or "GR", or "sqabblfleeb"; whatever) and three of the grid's corners. Corner 1 should be adjacent to corner 2 and corner 3, while corners 2 and 3 should be opposite one another. Like such:
 
-The "naming convention" parameter of the grid controls whether the geometry of the grid specified is returned, or the transpose of that geometry. If the correct labels were not extracted because the axes were assigned to the wrong axes, just switch to the `reverse_grid` naming convention and label again.
+2
+|
+1 --- 3
 
-If the strip geometry is 1xN, specifying three corners does not make sense. However, you should still specify three points. Corners 1, 2 and 3 should be the first three points starting from one endpoint of the line, such that corner 1 is at the endpoint, and the entire strip looks like `(C1,C2,C3,....)`. If the 1xN strip has fewer than three electrodes, specifying three points in the line is of course impossible, and manual labeling should be used instead. You should also set the naming convention to `line`.
+Then you can select from the options menu "Label automatically", and it will automatically try to determine the geometry configuration by fitting the points onto a plane and optimizing a fast constraint problem to determine their positions in the grid.
+
+The "naming convention" parameter of the grid controls whether the geometry of the grid specified is returned, or the transpose of that geometry. If the correct labels were not extracted because the axes were flipped, just switch to the `reverse_grid` naming convention and label again.
+
+__If the strip geometry is 1xN__, specifying three corners does not make sense. However, you should still specify three points. Corners 1, 2 and 3 should be the first three points starting from one endpoint of the line, such that corner 1 is at the endpoint, like such:
+
+C1-C2-C3-...
+
+If the 1xN strip has fewer than three electrodes,  manual labeling should be used instead. You should also set the naming convention to `line`.
 
 After automatic labeling, you should examine the automatically assigned geometry and make sure it correct. In our testing it was pretty common for the program to get the solution almost right but to still make a few errors when reconstructing the geometry. You can use the Swap button to swap two items in the table which have reverse geometry of one another.
 
-#####Adding new points by linear interpolation
-
+#####Adding new points
 It's uncommon for the automated procedure to totally fail to produce reasonable grids (if they did, you'll have to create some manually). But it's not uncommon for its grids to be pretty close, but miss a couple points.
 
 ![One can see that there are minor errors in the grid selection algorithm](http://techhouse.org/~nietzsche/gselu/lininterp.png)
 
-We can see two errors in the grid above. One of these errors has an existing control point that should have been included in the 8x6 grid but wasn't, so it is easy to deselect the wrong point and select the correct one instead.
+We can see two errors in the grid above. The first error is an existing electrode that should have been included in the 8x6 grid but wasn't, along with an electrode that was incorrectly added to the grid. It is easy to deselect the wrong point and select the correct one instead.
 
-The other error shows a point missing, and a different point taking its place. Conceptually, we should be able to fix this simply by linearly interpolating since we have the whole rest of the grid and its geometry fully specified.
+The second error shows a point missing, and a different point taking its place. Conceptually, we should be able to fix this simply by linearly interpolating since we have the whole rest of the grid and its geometry fully specified. (see below)
 
+######Linear interpolation
 The steps for linear interpolation are as follows:
 
-1. Create a new electrode using the menu item "Create blank electrode". This electrode doesn't know where it is yet.
-2. Fill out the geometry for every electrode, and include the geometry of the electrode that is missing. (Note that you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments. This is useful to keep in mind; in the above situation, first calculate geometry, then remove the extra point and then create a new one and fix any outstanding geometry errors. This is faster than filling in the geometry manually). (Note that the geometry uses a CSVListEditor for filling in grids is a little wonky, and including brackets of any kind `([)]` will result in the GUI rejecting your input. It expects a comma-separated list of numbers, with no brackets).
+1. Create a new electrode using the menu item "Create blank electrode". This electrode has no location / grid information, which we will fill in automatically using the rest of the grid's geometry.
+2. Fill out the geometry for every electrode manually, and include the geometry of the electrode that is missing.
+    1. _Note_ - you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments.
+    1. In the second situation, calculate geometry using the "incorrect" electrode. Then remove the extra point, create a new one, and fix any outstanding geometry errors. This is faster than filling in the geometry manually.
+    1. _Note_ - the geometry uses a CSVListEditor for filling in grids, and it is a little sensitive.  Including brackets of any kind `([)]` will result in the GUI rejecting your input. It expects a comma-separated list of numbers, with no brackets.
 3. When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
 
-You can in practice only interpolate one electrode at a time. If you need to interpolate multiple electrodes, do them one at a time.
+Currently you can only interpolate one electrode at a time. If you need to interpolate multiple electrodes, do them one at a time.
 
-#####Adding new points by direct tweaking
+######Manually adding / moving the electrodes
+It is also possible to manually adjust an electrode's position, or add a new electrode, by clicking points in the CT scan. To do so:
 
 Select the electrode to be modified and select `Manually modify electrode position` from the operations menu.
 
-This will bring up a 3-slice view of the brain centered around the position of the electrode. Left clicking will move the cursor around (and the electrode will disappear from view if you navigate far away from it) while right clicking will move the electrode to a new position.
+This will bring up a 3-slice view of the brain centered around the position of the electrode.
+
+* Left clicking will move the cursor around (and the electrode will disappear from view if you navigate far away from it)
+* Right clicking will move the electrode to a new position.
 
 ![Looks like that electrode is in just the right place](http://techhouse.org/~nietzsche/gselu/panel2d_example.png)
 
 When you are satisfied that you have moved it to the right place, click on either `Confirm move electrode` or `move for postprocessing`
 
-* Move electrode : This option moves the electrode to a new location. This should be done before snapping; if snapping has been performed, the program will undo the snapping and will remove any ROIs that had been deemed in close proximity to this electrode.
+* Move electrode : This option moves the electrode to a new location. This should be done before snapping electrode positions to the surface model. If snapping has been performed, the program will undo the snapping and will remove any ROIs that had been deemed in close proximity to this electrode.
 * Move for postprocessing : This option is intended for use after any snapping, and just to tweak electrode locations for pretty-picture purposes. ROIs in proximity to this electrode will not change (no matter how far the electrode is moved) and snapping will not be undone.
+
+Alternatively, you may click on a location in the CT image, then click on "Make new elec here". This will create a new electrode at this point, which you can then add to a grid.
+
+_Note - This must be performed after the pipeline has been run and electrodes have been extracted._
 
 #####ROI identification
 
 You can also identify what ROIs are contacted by specific electrodes. This procedure is unlikely to be as reliable as using some other algorithms, because the registration procedure has a potentially very high error.
 
-The ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. To adjust the parcellation and the error radius, you can edit these fields in the menu resulting from ''Settings -> Visualizations/Output''.
+_Note_ - The ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. To adjust the parcellation and the error radius, you can edit these fields in the menu resulting from ''Settings -> Visualizations/Output''.
 
 The operation ''Tools -> Find Neighboring ROIs'' will do this for every electrode assigned to any grid.
 
@@ -127,13 +167,13 @@ The registration procedures we use do not always work perfectly. Here is one sub
 
 The CT is shown in purple, while the MRI is shown in grayscale. If you look carefully, you can see that they do not align. The most prominent purple lines show the position of the skull, which is not aligned with the position of the skull in the MRI.
 
-This view is shown with freeview, bundled with freesurfer, simply showing the CT image registered to the MR space overlaid on the MRI.
+This view is shown with freeview, bundled with freesurfer. It shows the CT image registered to the MR space, and is overlaid on the MRI.
 
-Typically the main problem with the pipeline is the registration between the CT and MR images. I can't promise that this can be fixed in all cases, and there is a little bit of an art to swapping the parameters, but we have some tools and procedures to get around some of the common problems we observed.
+Typically the main problem with the pipeline is the registration between the CT and MR images. This cannot be fixed in all cases, and there is a little bit of an art to swapping the parameters, but we have some tools and procedures to get around some of the common problems we observed.
 
 #### Fixing skewed registrations
 
-One of the main problems with registration that I have run into (especially on MGH data) is CT images which are skewed. That is, the dicom headers in the CT might indicate 1mm slice thickness, but the CT in actual fact appears to have a lower slice thickness. An example is shown below:
+One of the main problems with registration (especially on MGH data) is CT images which are skewed. That is, the dicom headers in the CT might indicate 1mm slice thickness, but the CT in actual fact appears to have a lower slice thickness. An example is shown below:
 
 ![](http://techhouse.org/~nietzsche/gselu/ct_typical_skewed.png)
 
@@ -141,19 +181,28 @@ In the image above, notice that the shape of the brain (after the visualization 
 
 ![](http://techhouse.org/~nietzsche/gselu/ct_typical_good.png)
 
-A word of warning: I have no idea how common this problem is at other institutions. But it was so common in the data I was seeing collected from MGH that I specifically wrote routines to deal with it. Unfortunately, sometimes those routines are overzealous, and can take up to 15 minutes to run. Thus, it is important for the user to be able to make manual overrides.
+_A word of warning_ - Unfortunately, sometimes these routines are overzealous, and can take up to 15 minutes to run. Thus, it is important for the user to be able to make manual overrides.
 
+#### Co-registration (CT to MR)
 
-By default, there are three possible registration settings in the options menu.
+There are three possible registration settings in the options menu. By default, `experimental shape correction` is selected.
 
-* Experimental shape correction -- assumes that the image is skewed and not in the correct shape in the Z direction only. Tries to use a complicated and clever algorithm to scale the image back to the correct shape in the Z direction. If the user specifies "override_zoom_factor" as anything other than 0; the program takes this as an override. This causes the program to resample the image to the correct shape based on the zoom factor provided. The zoom factor is a number which is an estimate of how skewed the image is; the image will subsequently be resampled by a factor of `1/zf` in the Z direction, and a factor of 1 in the X and Y directions. For the first image shown above, an approximately correct value of zf would be 1.3 (that is; the image is approximately 1.3 times larger than it should be in the Z direction). Remember that the program automatically tries to determine what is the correct value of zf; the user is able to override the program's choice here in case the registration does not make sense.
-* uncorrected MI registration -- Does vanilla mutual information based registration without the resampling described above. This is equivalent to manually setting a zoom factor of 1 (but saves the transformation separately from manually setting a zoom factor of 1.) This is important because sometimes the algorithm overzealously tries to do zoom factor corrections when the zoom factor is 1.
-* No registration -- Assumes the CT has already been manually registered to the freesurfer space. (This may be buggy).
+* Experimental shape correction
+    * Assumes that the image is skewed along the Z-axis. X/Y information should be correct. It tries to use an algorithm to scale the image back to the correct shape in the Z direction.
+    * If the user specifies "override_zoom_factor" as anything other than 0, the program takes this as an override. This causes the program to resample the image to the correct shape based on the zoom factor provided.
+    * The zoom factor (zf) is an estimate of how skewed the image is. The image will be resampled by a factor of `1 / zf` in the Z direction, and a factor of 1 in the X and Y directions.
+    * For the first image shown above, an approximately correct value of zf would be 1.3 (that is; the image is approximately 1.3 times larger than it should be in the Z direction).
+    * _Note_ -  the program automatically tries to determine what is the correct value of zf; the user is able to override the program's choice here in case the registration does not make sense.
+* uncorrected MI registration
+    * Does mutual information based registration without the resampling described above (and in the freesurfer documentation)
+    * This is equivalent to manually setting a zoom factor of 1 (but saves the transformation separately from manually setting a zoom factor of 1. This is important because sometimes the algorithm overzealously tries to do zoom factor corrections when the zoom factor is 1.)
+* No registration
+    * Assumes the CT has already been manually registered to the freesurfer space. (This may be buggy).
 
-I recommend for the user to look at the CT images in freeview or fslview before running them and guesstimate what is the right zoom factor. A good guesstimate is usually good enough for the program to get it right. This is not a hard procedure if you get used to it.
+I recommend for the user to look at the CT images in freeview or fslview before running them and guesstimate what is the right zoom factor. A good guesstimate is usually good enough for the program to get it right.
 
 ### Snapping the ROIs to the surface
-The registration algorithms to coordinate the CT and MR images are imperfect, even when they work. In order to further correct for registration errors we utilize a snapping procedure described in Dykstra et al. (2012). This procedure is only effective on subdural electrodes placed on the surface, which can be localized as surface coordinates.
+The algorithms to coregister the CT and MR images are imperfect, even when they work. In order to further correct for registration errors we utilize a snapping procedure described in Dykstra et al. (2012). This procedure is only effective on subdural electrodes placed on the surface, which can be localized as surface coordinates.
 
 The snapping algorithm constructs imaginary springs between each pair of adjacent electrodes on the grid. These springs each have a preferred distance at which they like to exist; if the spring is stretched out too thinly then it exhibits a lot of potential energy, and if it is squished into a small distance it also contains a lot of potential energy. The snapping algorithm positions the electrodes along the cortical surface in such a way to search for the global minimum in a cost function that penalizes springs for having high potential energy, and penalizes electrodes from deviating too far from their starting location.
 
@@ -164,6 +213,11 @@ In the electrode window, each grid has a type which is set to either "depth" or 
 To execute the snapping procedure, click on the "snap electrodes" button on the main GUI. This will perform the snapping procedure on all of the electrodes included in the subdural grids.
 
 ### Saving and exporting electrode locations
+
+#### CSV Coordinates
+Selecting `Electrode -> Save CSV` will save all electrodes that are assigned to a grid/strip. The output format is a CSV file with each row being an electrode, and columns being the electrode name, x, y, and z position.
+
+#### Montages
 Each grid is saved into its own separate montage file. The montage file is a plaintext ASCII file which contains the grid names and the electrode locations at that grid.
 
 __The montage file should be saved with the extension `.sfp`__, which is not currently enforced by the software. However, if your montage file has an invalid file extension, MNE python will refuse to read it. This might be streamlined at some point later.
