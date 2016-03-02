@@ -1,9 +1,11 @@
-This is a basic tutorial for the functionality in gselu.
+This is a basic tutorial for the functionality in ielu.
 
 ### Overview
-gselu stands for grids and strips electrode localization utility. The purpose of the program is to semi-automatically sort and extract the electrode locations for surface grids and strips, as well as for depth leads, so the name is effectively historical.
+ielu stands for interactive electrode localization utility. Previously, the project was called gselu stands for grids and strips electrode localization utility, for which the git repository is named.
 
-However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis.
+The purpose of the program is to semi-automatically sort and extract the electrode locations for surface grids and strips, as well as for depth leads.
+
+However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis primarily on grid-type electrodes.
 
 #### Requirements and installation
 * a scientific python distribution such as anaconda or canopy
