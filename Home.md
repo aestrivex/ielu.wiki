@@ -8,27 +8,32 @@ The purpose of the program is to semi-automatically sort and extract the electro
 However, a lot of the interesting algorithms that exist to determine the structures hit from the trajectory of the depth electrodes, are not implemented at all in gselu, reflecting its emphasis primarily on grid-type electrodes.
 
 #### Requirements and installation
-* a scientific python distribution such as anaconda or canopy
+When using ielu, I strongly recommend to use a scientific python distribution such as anaconda or canopy. We primarily use anaconda.
+
+If you are rolling your own distribution here are the dependencies you need:
+* traitsui
+* chaco
+* mayavi / tvtk
+
+And here are the dependencies included in the installation package:
 * pysurfer
 * nibabel
 * mne-python
-* pymcubes.
+* pymcubes
 
 These are all open-source libraries. You can easily install them with tools such as `pip` and `easy-install`.
 
-If you use any installation of anaconda, you should set the environment variable `ETS_TOOLKIT='qt4'`. It may also be helpful to set the environment variable QT_API which can be either `'pyqt'` or `'pyside'`. By default, canopy uses pyside, but this sometimes causes dependency problems with the python installation.
+It may be helpful to set the environment variables `ETS_TOOLKIT='qt4'`, as well as `QT_API` which can be either `'pyqt'` or `'pyside'`. By default, canopy uses pyside, but this occasionally causes dependency problems.
 
-*NOTE* - The GUI has been updated numerous times since this documentation was first created. The basic structure of the GUI is the same but some functionality has been moved from buttons to drop down menus because the GUI was becoming cluttered. Text on GUI buttons differs from what is shown in some of the images.
 
 #### Martinos notes
-* Using the Martinos center's cluster python installation should generally satisfy these requirement.
-* At the moment the martinos center's python installation does not have pymcubes
+* The martinos center's python installation does not have pymcubes. It is recommended to roll your own python distribution.
 
 ### Basic usage
 
-Gselu basically takes two inputs: a CT image (in an image format nibabel can read such as .nii.gz or .mgz), and a freesurfer reconstruction *(Note that gselu needs write permission to the freesurfer reconstruction as it will create some surface transformation files)*.
+Gselu basically takes two inputs: a CT image (in an image format nibabel can read such as .nii.gz or .mgz), and a freesurfer reconstruction *(Note that gselu needs write permission to the freesurfer reconstruction as it will create some surface transformation files. It will not overwrite anything)*.
 
-Shown below is the main GUI. The CT image is specified in the box labeled "Ct scan" and the freesurfer reconstruction is specified in the boxes labeled "Subjects dir" and "Subject." The SUBJECTS_DIR and SUBJECT environment variables can alternately be set and these boxes will be populated automatically.
+Shown below is the main GUI. The CT image is specified in the box labeled "Ct scan" and the freesurfer reconstruction is specified in the boxes labeled "Subjects dir" and "Subject." The SUBJECTS_DIR and SUBJECT environment variables can alternately be set in the underlying environment and these boxes will be populated automatically.
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_blank.png)
 
@@ -41,18 +46,23 @@ The main pipeline in gselu is accessed by clicking "run pipeline". What this doe
 * __Automatically sort the electrodes into candidate grids and strips by using a priori information about the grid geometry.__
     * The grid geometry must be specified in the "Electrode geometry" boxes on the GUI, as shown above. Clicking on the arrows will allow you to add more or fewer grids to this list.
     * It is okay to not specify all of the grids here, they will just not be sorted automatically. The algorithm to sort the electrodes into geometrically plausible grids incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily adds electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
-* __Use freesurfer's conventions to translate the sorted electrodes to the surface space, then snap these electrodes to plausible surface coordinates.__
-    * This uses an iterative algorithm to snap electrodes to surface vertices. It is described in Dykstra et al. 2012
+
+Following the completion of the base pipeline, some subsequent steps require some user feedback, or can be optionally performed.
 * __Visualize the sorted grids and strips using mayavi and pysurfer__.
     * Visualizations of the electrodes in the space of the surface, in snapped-to-surface coordinates, and in the space of the CT image are shown. The geometric relationships can sometimes be more easily seen in the space of the CT image.
 * __Edit the sorted grids and strips__.
-    * In case the algorithms for automatically sorting and extracting the grids/strips did not work perfectly, the user can interactively adjust the solution before saving the output to a montage file.
+    * In case the algorithms for automatically sorting and extracting the grids/strips did not work perfectly, the user can interactively adjust the solution.
+* __Automatically label the sorted grids and strips__.
+    * The sorting algorithm is re-run to associate the electrodes with channel names as found in the raw data. The user should correct rotations or reflections of the correct orientation, as depicted on the surgical schematics.
+* __Use freesurfer's conventions to translate the sorted electrodes to the surface space, then snap these electrodes to plausible surface coordinates.__
+    * This uses an iterative algorithm to snap electrodes to surface vertices. It is described in Dykstra et al. 2012. This step is only relevant to subdural surface electrodes, rather than depth leads.
+
 
 An example of the completed pipeline is shown below:
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_main.png)
 
-As you can see, for this subject the procedure works pretty well. However, there are some minor errors. While we intend to develop some semi-automated corrections for these errors, the main purpose of our program is to provide an interactive GUI to allow the user to quickly identify and correct them.
+As you can see, for this subject the procedure works pretty well. However, there are some minor errors. While the software automatically tries to make corrections for these errors, the main purpose of our program is to find a reasonably good solution quickly, and then provide a powerful interactive GUI to allow the user to quickly identify and correct them.
 
 ##### Adding and editing grids and strips
 
