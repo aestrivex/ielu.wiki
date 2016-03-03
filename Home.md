@@ -44,8 +44,11 @@ The main pipeline in gselu is accessed by clicking "run pipeline". What this doe
     * This uses freesurfer's `mri_robust_register` which has an undocumented option to use minimize normalized mutual information as its global cost function. *NOTE - This does not always work perfectly, see the section on registration errors below.*
 * __Use the registration matrix generated above to register the brain mask to the CT image and discard any candidate electrodes outside of the brain.__
 * __Automatically sort the electrodes into candidate grids and strips by using a priori information about the grid geometry.__
+    * The algorithm to sort the electrodes into geometrically plausible grids incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily adds electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
     * The grid geometry must be specified in the "Electrode geometry" boxes on the GUI, as shown above. Clicking on the arrows will allow you to add more or fewer grids to this list.
-    * It is okay to not specify all of the grids here, they will just not be sorted automatically. The algorithm to sort the electrodes into geometrically plausible grids incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily adds electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
+    * The tolerance parameters can be adjusted in the options menu.
+    * The algorithm is greedy, and removes points assigned to one grid from further use. So bigger grids should be listed first.
+    * This algorithm only applies to subdural grids of size NxM, where N, M >= 2. Depth electrodes or Nx1 subdural strips should not be assigned here, they should be assigned manually afterwards.
 
 Following the completion of the base pipeline, some subsequent steps require some user feedback, or can be optionally performed.
 * __Visualize the sorted grids and strips using mayavi and pysurfer__.
