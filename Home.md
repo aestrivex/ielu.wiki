@@ -44,11 +44,11 @@ The main pipeline in gselu is accessed by clicking "run pipeline". What this doe
     * This uses freesurfer's `mri_robust_register` which has an undocumented option to use minimize normalized mutual information as its global cost function. *NOTE - This does not always work perfectly, see the section on registration errors below.*
 * __Use the registration matrix generated above to register the brain mask to the CT image and discard any candidate electrodes outside of the brain.__
 * __Automatically sort the electrodes into candidate grids and strips by using a priori information about the grid geometry.__
-    * The algorithm to sort the electrodes into geometrically plausible grids incorporates information about the grids' local geometry -- that is, it expects an rectangular NxM grid with a fixed distance f between electrodes, with right angles. The algorithm iterates through the candidate electrode locations and greedily adds electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
+    * The algorithm to sort the electrodes into geometrically plausible grids incorporates information about the grids' local geometry -- that is, it expects an rectangular `NxM` grid with a fixed distance `f` between electrodes. (The algorithm deduces the value of `f`, but the user provides the values of `N` and `M` The algorithm iterates through the candidate electrode locations and greedily adds electrodes to the grid whenever they satisfy the distance and angle conditions, with some tolerance parameters.
     * The grid geometry must be specified in the "Electrode geometry" boxes on the GUI, as shown above. Clicking on the arrows will allow you to add more or fewer grids to this list.
     * The tolerance parameters can be adjusted in the options menu.
     * The algorithm is greedy, and removes points assigned to one grid from further use. So bigger grids should be listed first.
-    * This algorithm only applies to subdural grids of size NxM, where N, M >= 2. Depth electrodes or Nx1 subdural strips should not be assigned here, they should be assigned manually afterwards.
+    * This algorithm only applies to subdural grids of size NxM, where N, M >= 2. Depth electrodes or Nx1 subdural strips should not be indicated in the input geometry, they can be assigned manually afterwards.
 
 Following the completion of the base pipeline, some subsequent steps require some user feedback, or can be optionally performed.
 * __Visualize the sorted grids and strips using mayavi and pysurfer__.
@@ -73,14 +73,13 @@ Where the gui says "edit electrodes from grid", we select the drop down menu and
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
 
-(In the above image, obviously it does not say "edit electrodes from grid". But it does in the latest version of the software.)
-
 When a grid is selected, you can add points to that grid by clicking on them in the 3D image.
 
 The easiest way for me to demonstrate this functionality is with a short video:
 
-https://www.youtube.com/watch?v=ooFYdK1LR0k
 https://www.youtube.com/watch?v=E2Ol9snQKEk
+
+Note that the video was made with an older version of the software. The interactive visual elements are basically the same, but the menus are not.
 
 It isn't intended to have the program automatically determine all of the grids and strips in the image. It is useful to have the program determine all NxM subdural grids in the image, but the program __cannot__ locate Nx1 strips automatically. These are -- hopefully -- fairly easy for the user to manually specify.
 
@@ -98,31 +97,34 @@ This window shows the electrodes that have been assigned, whether automatically 
 
 You can do a number of things in this window, which are described by the options in this menu:
 
-![](http://techhouse.org/~nietzsche/gselu/electrodes_menu.png)
-
 #####Labeling - Manual or automatic
 
-One way to assign names to the electrodes is to manually enter in the names, as is done in the video above.
+To associate the electrodes from a given grid with the channel names provided in the raw data file, first open the electrode window (By clicking the "Examine electrodes" button)
 
-However, since that video was created we have additionally developed functionality which automatically tries to determine the names, based on less user input.
+One way to assign names to the electrodes is to manually enter in the names, as is done in the video above, in an earlier version of the software.
 
-Instead of specifying the label names for each electrode, you can specify a stem name (such as "medial_frontal_grid", or "GR", or "sqabblfleeb"; whatever) and three of the grid's corners. Corner 1 should be adjacent to corner 2 and corner 3, while corners 2 and 3 should be opposite one another. Like such:
+However, since that video was created we have additionally developed functionality which automatically tries to determine the names, without user input.
 
-2
-|
-1 --- 3
+If you select the "Label automatically" button in the electrode window or the menu action of the same name (these do the same thing), the program will automatically try to determine the geometry configuration from the constrained set of points now included in the grid. This procedure should be done after removing any incorrectly sorted electrodes and manually replacing them with the correctly sorted electrodes.
 
-Then you can select from the options menu "Label automatically", and it will automatically try to determine the geometry configuration by fitting the points onto a plane and optimizing a fast constraint problem to determine their positions in the grid.
+There is another menu item which works by fitting the points onto a plane and optimizing a fast constraint problem to determine their positions in the grid. It doesn't work that well but we include it in the Labeling menu as an option in case the default labeling algorithm fails. Unlike the default labeling algorithm, the plane fitting version is guaranteed to terminate, but might end up with some errors in the result.
 
-The "naming convention" parameter of the grid controls whether the geometry of the grid specified is returned, or the transpose of that geometry. If the correct labels were not extracted because the axes were flipped, just switch to the `reverse_grid` naming convention and label again.
+The "naming convention" parameter has several possible values
+* `grid_serial` - The electrode in position `(7,8)` would be called, for instance, `G56` since (7-1)*8 + 8 = 56. This is probably the most common naming convention.
+* `grid_concatenate` - This naming convention is for small grids. The electrode in position `(7,8)` would be called, for instance, `G78`
+* `line` - Use this for an Nx1 strip.
 
 __If the strip geometry is 1xN__, specifying three corners does not make sense. However, you should still specify three points. Corners 1, 2 and 3 should be the first three points starting from one endpoint of the line, such that corner 1 is at the endpoint, like such:
 
 C1-C2-C3-...
 
-If the 1xN strip has fewer than three electrodes,  manual labeling should be used instead. You should also set the naming convention to `line`.
+If the 1xN strip has fewer than three electrodes, manual labeling should be used instead. You should also set the naming convention to `line`.
 
-After automatic labeling, you should examine the automatically assigned geometry and make sure it correct. In our testing it was pretty common for the program to get the solution almost right but to still make a few errors when reconstructing the geometry. You can use the Swap button to swap two items in the table which have reverse geometry of one another.
+Following automatic labeling, it is recommended to inspect the automatically assigned geometry and make sure it is correct. Several common issues include rotation and reflection. To resolve these, select the rotation and reflection actions from the `Labeling` menu of the Electrode window.
+
+It's important to take note of the labeling specific parameters at the bottom of the electrode localization window. For an explanation of what these parameters do, see below the section on [https://github.com/aestrivex/ielu/wiki#parameters-and-settings]. However, it's important because you might not want them by default to have the same values as the sorting parameters. Because we are more certain about the electrodes to be included in the algorithm, we probably want to reduce the value of delta, to avoid strange looking configurations. But if your grid has odd or aberrant curvature, like the one shown below, it might be better to increase delta.
+
+![](http://techhouse.org/~nietzsche/gselu/gselu_delta_labeling.png)
 
 #####Adding new points
 It's uncommon for the automated procedure to totally fail to produce reasonable grids (if they did, you'll have to create some manually). But it's not uncommon for its grids to be pretty close, but miss a couple points.
