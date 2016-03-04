@@ -122,22 +122,22 @@ When you are satisfied that you have the cursor or pin in to the right place, yo
 The steps for linear interpolation are as follows:
 
 1. Create a new electrode using the menu item "Create blank electrode". This electrode has no location / grid information, which we will fill in using the rest of the grid's geometry.
-2. Fill out the geometry for every electrode manually, as well as the geometry of the electrode that is missing. That is to say, in order to position an electrode using linear interpolation, we need to know which electrodes are immediately surrounding it. So for instance, if we were to place the electrode at point `(4,3)` we would need to know either where are `(4,2)` and `(4,4)`, or it would suffice to know `(3,3)` and `(5,3)`. Or even, it would suffice to know `(2,3)` and `(5,3)`. But at least a minimal sufficient amount of those coordinates must be known a priori.
+2. Fill out the geometry for every electrode manually, as well as the geometry of the electrode that is missing. That is to say, in order to position an electrode using linear interpolation, we need to know which electrodes are immediately surrounding it. So for instance, if we were to place the electrode at point `(4,3)` we would need to know either where are `(4,2)` and `(4,4)`, or it would suffice to know `(3,3)` and `(5,3)`. Or even, it would suffice to know `(2,3)` and `(5,3)`. In short, it's ok if the geometry information is underspecified, as long as it is logically sufficient to work out a linear interpolation.
 
     1. _Note_ - it's typically easiest to calculate the geometry on whatever grid the pipeline returns as the best fit, before making corrections, and then make manual adjustments if the geometry returned has some errors.
     1. _Note_ - the geometry uses a CSVListEditor for filling in grids, and it is a little sensitive.  Including brackets of any kind `([)]` will result in the GUI rejecting your input. It expects a comma-separated list of numbers, with no brackets.
 3. When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
 
-_Note_: Currently you can only interpolate __****one electrode at a time****__. It's ok if the geometry information is underspecified, as long as it is logically sufficient to work out a linear interpolation.
+_Note_: Clicking the linearly interpolate menu item only interpolates  __***one electrode at a time***__; the currently selected electrode. If you close the electrode window, any "blank" electrodes that haven't been interpolated yet, will be thrown away.
 
 ####Electrode window
-Click on the "examine electrodes" button to open the electrode window.
+Click on the "examine electrodes" button to open the electrode window. You can do quite a few things in this window.
 
-This window shows the electrodes that have been assigned, whether automatically or manually, to an individual grid.
+This window shows the electrodes that have been assigned, whether automatically or manually, to an individual grid -- the grid currently selected in the drop down grid menu. Everything you can do from here, only applies to a single grid. Note, that the electrodes are locked at the time the menu is opened; no more electrodes (except for linear interpolations) can be included. To make changes, close the window, make the changes, and then open it again.
+
+Also, to ensure that bad buggy behavior doesn't happen, you can only open one instance of the electrode window at a time. To do some operations on a different grid/lead/strip, requires to finish what you are doing, close the electrode window, switch to the other grid in the grid menu, and then open the electrode window up again.
 
 ![](http://techhouse.org/~nietzsche/gselu/electrode_window.png)
-
-You can do a number of things in this window, which are described by the options in this menu:
 
 #####Labeling - Manual or automatic
 
@@ -168,55 +168,18 @@ It's important to take note of the labeling specific parameters at the bottom of
 
 ![The red line from the true grid configuration shown here is a shorter distance than the delta criterion allows](http://techhouse.org/~nietzsche/gselu/gselu_delta_labeling.png)
 
-#####Adding new points
-It's uncommon for the automated procedure to totally fail to produce reasonable grids (if they did, you'll have to create some manually). But it's not uncommon for its grids to be pretty close, but miss a couple points.
+##### Adding new points
+See https://github.com/aestrivex/ielu/wiki#creating-new-electrodes above
 
-![One can see that there are minor errors in the grid selection algorithm](http://techhouse.org/~nietzsche/gselu/lininterp.png)
+##### ROI identification
 
-We can see two errors in the grid above. The first error is an existing electrode that should have been included in the 8x6 grid but wasn't, along with an electrode that was incorrectly added to the grid. It is easy to deselect the wrong point and select the correct one instead.
-
-The second error shows a point missing, and a different point taking its place. Conceptually, we should be able to fix this simply by linearly interpolating since we have the whole rest of the grid and its geometry fully specified. (see below)
-
-######Linear interpolation
-The steps for linear interpolation are as follows:
-
-1. Create a new electrode using the menu item "Create blank electrode". This electrode has no location / grid information, which we will fill in automatically using the rest of the grid's geometry.
-2. Fill out the geometry for every electrode manually, and include the geometry of the electrode that is missing.
-    1. _Note_ - you can fill out the geometry before actually creating the new electrode, and then make some minor adjustments.
-    1. In the second situation, calculate geometry using the "incorrect" electrode. Then remove the extra point, create a new one, and fix any outstanding geometry errors. This is faster than filling in the geometry manually.
-    1. _Note_ - the geometry uses a CSVListEditor for filling in grids, and it is a little sensitive.  Including brackets of any kind `([)]` will result in the GUI rejecting your input. It expects a comma-separated list of numbers, with no brackets.
-3. When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
-
-Currently you can only interpolate one electrode at a time. If you need to interpolate multiple electrodes, do them one at a time.
-
-######Manually adding / moving the electrodes
-It is also possible to manually adjust an electrode's position, or add a new electrode, by clicking points in the CT scan. To do so:
-
-Select the electrode to be modified and select `Manually modify electrode position` from the operations menu.
-
-This will bring up a 3-slice view of the brain centered around the position of the electrode.
-
-* Left clicking will move the cursor around (and the electrode will disappear from view if you navigate far away from it)
-* Right clicking will move the electrode to a new position.
-
-![Looks like that electrode is in just the right place](http://techhouse.org/~nietzsche/gselu/panel2d_example.png)
-
-When you are satisfied that you have moved it to the right place, click on either `Confirm move electrode` or `move for postprocessing`
-
-* Move electrode : This option moves the electrode to a new location. This should be done before snapping electrode positions to the surface model. If snapping has been performed, the program will undo the snapping and will remove any ROIs that had been deemed in close proximity to this electrode.
-* Move for postprocessing : This option is intended for use after any snapping, and just to tweak electrode locations for pretty-picture purposes. ROIs in proximity to this electrode will not change (no matter how far the electrode is moved) and snapping will not be undone.
-
-Alternatively, you may click on a location in the CT image, then click on "Make new elec here". This will create a new electrode at this point, which you can then add to a grid.
-
-_Note - This must be performed after the pipeline has been run and electrodes have been extracted._
-
-#####ROI identification
-
-You can also identify what ROIs are contacted by specific electrodes. This procedure is unlikely to be as reliable as using some other algorithms, because the registration procedure has a potentially very high error.
+You can identify what ROIs are contacted by specific electrodes. This procedure is unlikely to be as reliable as using some other algorithms, because the registration procedure has a potentially very high error.
 
 _Note_ - The ROIs are by default based on the Freesurfer segmentation for subcortical ROIs, and on the Freesurfer 'aparc' parcellation for cortical ROIs. However, you can instead use any other surface parcellation that you choose, as long as the annotations exist in `SUBJECTS_DIR/SUBJECT/label/`. To adjust the parcellation and the error radius, you can edit these fields in the menu resulting from ''Settings -> Visualizations/Output''.
 
-The operation ''Tools -> Find Neighboring ROIs'' will do this for every electrode assigned to any grid.
+The operation ''Tools -> Estimate all ROI contacts'' will do this for every electrode assigned to any grid.
+
+Because of the registration error, this procedure doesn't really make a whole lot of sense, but some of my users really wanted it.
 
 ### Registration error
 
@@ -249,12 +212,12 @@ There are three possible registration settings in the options menu. By default, 
 * Experimental shape correction
     * Assumes that the image is skewed along the Z-axis. X/Y information should be correct. It tries to use an algorithm to scale the image back to the correct shape in the Z direction.
     * If the user specifies "override_zoom_factor" as anything other than 0, the program takes this as an override. This causes the program to resample the image to the correct shape based on the zoom factor provided.
-    * The zoom factor (zf) is an estimate of how skewed the image is. The image will be resampled by a factor of `1 / zf` in the Z direction, and a factor of 1 in the X and Y directions.
-    * For the first image shown above, an approximately correct value of zf would be 1.3 (that is; the image is approximately 1.3 times larger than it should be in the Z direction).
+    * The zoom factor (zf) is an estimate of how skewed the image is. The image will be resampled by a factor of `1 / zf`.
+    * For the first image shown above, an approximately correct value of zf would be `[1.3, 1, 1]` (that is; the image is approximately 1.3 times larger than it should be in the Z direction, and no change is needed in the X and Y axes).
     * _Note_ -  the program automatically tries to determine what is the correct value of zf; the user is able to override the program's choice here in case the registration does not make sense.
 * uncorrected MI registration
     * Does mutual information based registration without the resampling described above (and in the freesurfer documentation)
-    * This is equivalent to manually setting a zoom factor of 1 (but saves the transformation separately from manually setting a zoom factor of 1. This is important because sometimes the algorithm overzealously tries to do zoom factor corrections when the zoom factor is 1.)
+    * This is equivalent to manually setting a zoom factor of `[1, 1, 1]` (but saves the transformation separately from manually setting a zoom factor of 1. This is important because sometimes the algorithm overzealously tries to do zoom factor corrections when the zoom factor is 1, which takes time.)
 * No registration
     * Assumes the CT has already been manually registered to the freesurfer space. (This may be buggy).
 
