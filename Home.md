@@ -230,9 +230,9 @@ The snapping algorithm constructs imaginary springs between each pair of adjacen
 
 This procedure isn't perfect but works pretty well at reducing the registration error for some of the subdural grids.
 
-In the electrode window, each grid has a type which is set to either "depth" or "subdural". This type is set to "depth" by default; each grid to be snapped must be manually set to "subdural" in its electrode window.
+In the electrode window, each grid has a type which is set to either "depth" or "subdural". This type is set to "depth" by default unless the grid went through the sorting and labeling algorithm in the pipeline; each grid to be snapped must be set to "subdural" in its electrode window.
 
-To execute the snapping procedure, click on the "snap electrodes" button on the main GUI. This will perform the snapping procedure on all of the electrodes included in the subdural grids.
+To execute the snapping procedure, use the menu item `Electrode -> Snap electrodes to surface` in the main GUI. This will perform the snapping procedure on all of the electrodes listed as subdural grids.
 
 ### Saving and exporting electrode locations
 
@@ -271,14 +271,15 @@ mne.channels.rename_channels( ra.info, dict((c, (c, 'seeg')) for c in montage.ch
 ra.save( 'something.fif' )
 ```
 ### Parameters and settings
-__This section is out of date__
 
 Changing the default settings may be necessary. The settings window shows a lot of text trying to explain what the various parameters do, but here is some more detail and practical usage.
 
-![The red line above, is a bit smaller than the delta criterion allows](http://techhouse.org/~nietzsche/gselu/params_new.png)
+![](http://techhouse.org/~nietzsche/gselu/gselu_settings.png)
 
 ##### CT threshold
 This controls the threshold used to extract electrodes from the CT image. I haven't figured out a good way to automatically determine this value across images -- some people suggested things like "3 standard deviations above the mean value of the CT image." Unfortunately, the CT images vary extensively in their contrast quality and consequently this type of formula didn't work at all. Consequently, I recommend to check the CT images manually, and pick a value that is lower than the maximum intensity of the electrodes, but higher than almost all of the skull (including lots of noise from the skull at the very least causes the visualization to become cluttered and will often cause the sorting procedure to fail).
+
+![An example of a poor choice of CT threshold](http://techhouse.org/~nietzsche/gselu/gselu_badctthreshold.png)
 
 ##### Number of steps
 This controls the number of iterations used in the snapping algorithm described in (Dykstra et al. 2012). In order to minimize the global cost function described in that paper, I use a simulated annealing algorithm with a specific (currently hard-coded) pretty rapid cooling schedule. This is a little different from the MATLAB implementation described in the paper uses a generic quadratic programming solver. Increasing the number of iterations should increase the robustness of the fit at the cost of the computation time.
@@ -286,10 +287,14 @@ This controls the number of iterations used in the snapping algorithm described 
 ##### Deformation constant
 This constant controls the global cost function in the snapping algorithm described in (Dykstra et al. 2012). This alters the weight of the deformation term, which controls the absolute distance between the candidate snapped point and the starting point. Setting it >1 will reduce the possible range of vertices the point could take (by penalizing vertices further away more heavily). Setting this <1 will loosen this constraint.
 
-##### Use ct mask
-Does several additional transformations to map the brain into the CT space, and use it as a mask to remove noise from the CT image outside of the brain. The transformation doesn't always work and takes a long time (up to 20 minutes) but doesn't have to be recalculated once its done.
+##### Mask extracranial noise
+Dilates the area of the brain (using a T1 brainmask, following registration of the electrodes to the T1 space) by a spherical kernel of radius 1 with the number of iterations specified in the settings panel. This dilated brainmask is used to mask noise very far from the brain.
 
-The transformation from the CT image to the anatomical MRI, which is always calculated, as well as the reverse transformation from the CT to the MRI, are saved in `SUBJECTS_DIR/SUBJECT/mri/transforms`. The program will look for the transformations there and use existing saved transforms, unless the "overwrite existing transforms" option is checked.
+##### Overwrite existing transformations
+The transformation matrix between the CT and MR images for the given registration procedure are time consuming to generate and saved in a subdirectory of the freesurfer reconstruction. Checking this box will ensure to repeat the process and overwrite any old matrices.
+
+##### Disable binary erosion procedure to reduce CT noise
+The electrode locations are by default eroded with a spherical kernel of radius 1 (only once). This procedure is described in Taimouri et al. (2014). It is however completely undesirable with very low resolution CT images, and should be turned off.
 
 ##### Registration procedure
 By default, CT and MR images are registered using an __experimental__ algorithm to do the registration. This algorithm attempts to manually resample in the direction of the slice acquisition to correct for errors in head shape. First this does a number of intermediate registrations to figure out what is the correct factor to resample by, and then does the resampling, and registers the resampled image. The resampling procedure takes ten to fifteen minutes.
@@ -305,5 +310,15 @@ When unchecked, the program will automatically apply a binary erosion filter to 
 This "delta" parameter is the fitting parameter that I found to be the most important. What it does is, when
 trying to automatically determine the local grid geometry, there are several constraints having to do with angles and distances to known candidate points. The distance constraint is that the distance `d` between candidate electrodes, must be as follows: `f*(1-delta) < d < f*(1+delta)`, where f is the program's estimate of the fundamental distance between the electrodes on the individual grid being fit. Tweaking this parameter might provide better results, especially if you can see that the grid organization is either very ordered, or very erratic.
 
-##### Epsilon, Rho
-I suggest to not touch these.
+##### Epsilon
+This parameter controls the threshold of how far away from 90 degrees is an acceptable starting point for the sorting and labeling algorithm. Increasing it allows the algorithm to run longer and possibly find a satisfactory solution.
+
+##### Rho
+This set of parameters control what is the acceptable deviation from the expected angles of a perfectly right angle `NxM` geometry grid. Changing these parameters doesn't tend to make a big difference.
+
+##### Isotropization
+By default the sorting and labeling algorithm operates and deals with electrodes in an isotropic coordinate space. Unfortunately, not all CT images are isotropic. Therefore, we translate them to an isotropic space:
+* `By header` does the isotropization, by expanding the image to an isotropic coordinate space according to transformations derived from the coordinate space in the image header of the CT image
+* `By voxel` assumes an isotropic image and makes it so that each dimension of the image has an identical number of voxels.
+* `Manual override` allows the user to input a vector `[xf, yf, zf]` which creates an isotropic coordinate space by multiplying the axes dimensions by this vector. This vector will usually be the same as the registration override, if applicable.
+* `Isotropization off` does not convert to an isotropic coordinate space.
