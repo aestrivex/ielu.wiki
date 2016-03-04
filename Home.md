@@ -270,7 +270,7 @@ __This section is out of date__
 
 Changing the default settings may be necessary. The settings window shows a lot of text trying to explain what the various parameters do, but here is some more detail and practical usage.
 
-![](http://techhouse.org/~nietzsche/gselu/params_new.png)
+![The red line above, is a bit smaller than the delta criterion allows](http://techhouse.org/~nietzsche/gselu/params_new.png)
 
 ##### CT threshold
 This controls the threshold used to extract electrodes from the CT image. I haven't figured out a good way to automatically determine this value across images -- some people suggested things like "3 standard deviations above the mean value of the CT image." Unfortunately, the CT images vary extensively in their contrast quality and consequently this type of formula didn't work at all. Consequently, I recommend to check the CT images manually, and pick a value that is lower than the maximum intensity of the electrodes, but higher than almost all of the skull (including lots of noise from the skull at the very least causes the visualization to become cluttered and will often cause the sorting procedure to fail).
