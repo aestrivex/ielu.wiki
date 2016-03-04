@@ -98,8 +98,37 @@ First, navigate to the grid in question from the drop-down grid menu. This cause
 
 In some cases the grid assignment process might require you to assign some electrodes to a position where there is currently a blank space.
 
-There are two ways to create new electrodes at a point where the software doesn't currently know there should be an electrode. These are __manual identification from image__ and __linear interpolation__
+![There is something slightly off](http://techhouse.org/~nietzsche/gselu/gselu_onemissing.png)
 
+There are two ways to create new electrodes at a point where the software doesn't currently know there should be an electrode. These are __manual identification from image__ and __linear interpolation__. Manually adding the electrodes tends to be a little bit easier.
+
+###### Manually adding electrodes from CT
+From the main GUI, select the menu item `Tools -> Examine CT`. After a moment, a window displaying the CT image in a 3-slice view should appear. 
+
+* Left clicking will move the cursor around the display.
+* If there is a pin (as shown below), right clicking will move it to a new position. You don't need to use a pin in order to place a new electrode. A pin only currently appears if from the electrode menu, you do `Operations -> Manually modify electrode position`. The pin tracks the electrode selected from the electrode menu.
+
+![Looks like that electrode is in just the right place](http://techhouse.org/~nietzsche/gselu/panel2d_example.png)
+
+When you are satisfied that you have the cursor or pin in to the right place, you can make one of several selections:
+
+* Track cursor : Adds a white tracking marker to the display, to assist with identifying the current cursor location. Clicking 'track cursor' a second time will remove the tracking marker.
+* Add new electrode here : Adds an electrode at the cursor's current location.
+* Move electrode : This option moves the electrode represented by the current pin to the pin's new location. If snapping has been performed, clicking this button will undo the snapping.
+* Move for postprocessing : This option moves the electrode represented by the current pin to the pin's new location, after snapping. That is, the program will represent the electrode's new location as its "after snapping" location, rather than its normal location. Therefore this option exists just to tweak electrode locations for pretty-picture purposes. ROIs calculated to be in proximity to this electrode will not be altered (no matter how far the electrode has moved).
+
+
+######Linear interpolation
+The steps for linear interpolation are as follows:
+
+1. Create a new electrode using the menu item "Create blank electrode". This electrode has no location / grid information, which we will fill in using the rest of the grid's geometry.
+2. Fill out the geometry for every electrode manually, as well as the geometry of the electrode that is missing. That is to say, in order to position an electrode using linear interpolation, we need to know which electrodes are immediately surrounding it. So for instance, if we were to place the electrode at point `(4,3)` we would need to know either where are `(4,2)` and `(4,4)`, or it would suffice to know `(3,3)` and `(5,3)`. Or even, it would suffice to know `(2,3)` and `(5,3)`. But at least a minimal sufficient amount of those coordinates must be known a priori.
+
+    1. _Note_ - it's typically easiest to calculate the geometry on whatever grid the pipeline returns as the best fit, before making corrections, and then make manual adjustments if the geometry returned has some errors.
+    1. _Note_ - the geometry uses a CSVListEditor for filling in grids, and it is a little sensitive.  Including brackets of any kind `([)]` will result in the GUI rejecting your input. It expects a comma-separated list of numbers, with no brackets.
+3. When the geometry coordinates are fully specified, select the new electrode and click on "Linearly interpolate". This will cause the electrode to be positioned and the window to reload.
+
+_Note_: Currently you can only interpolate __****one electrode at a time****__. It's ok if the geometry information is underspecified, as long as it is logically sufficient to work out a linear interpolation.
 
 ####Electrode window
 Click on the "examine electrodes" button to open the electrode window.
