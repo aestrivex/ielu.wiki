@@ -98,7 +98,7 @@ First, navigate to the grid in question from the drop-down grid menu. This cause
 
 In some cases the grid assignment process might require you to assign some electrodes to a position where there is currently a blank space.
 
-![There is something slightly off](http://techhouse.org/~nietzsche/gselu/gselu_onemissing.png)
+![There is something slightly off](http://techhouse.org/~nietzsche/gselu/gselu_onemissing.png "There is something slightly off")
 
 There are two ways to create new electrodes at a point where the software doesn't currently know there should be an electrode. These are __manual identification from image__ and __linear interpolation__. Manually adding the electrodes tends to be a little bit easier.
 
@@ -108,7 +108,7 @@ From the main GUI, select the menu item `Tools -> Examine CT`. After a moment, a
 * Left clicking will move the cursor around the display.
 * If there is a pin (as shown below), right clicking will move it to a new position. You don't need to use a pin in order to place a new electrode. A pin only currently appears if from the electrode menu, you do `Operations -> Manually modify electrode position`. The pin tracks the electrode selected from the electrode menu.
 
-![Looks like that electrode is in just the right place](http://techhouse.org/~nietzsche/gselu/panel2d_example.png)
+![Looks like that electrode is in just the right place](http://techhouse.org/~nietzsche/gselu/panel2d_example.png "Looks like that electrode is in just the right place")
 
 When you are satisfied that you have the cursor or pin in to the right place, you can make one of several selections:
 
@@ -166,7 +166,7 @@ Following automatic labeling, it is recommended to inspect the automatically ass
 
 It's important to take note of the labeling specific parameters at the bottom of the electrode localization window. For an explanation of what these parameters do, see below the section on [https://github.com/aestrivex/ielu/wiki#parameters-and-settings]. However, it's important because you might not want them by default to have the same values as the sorting parameters. Because we are more certain about the electrodes to be included in the algorithm, we probably want to reduce the value of delta, to avoid strange looking configurations. But if your grid has odd or aberrant curvature, like the one shown below, it might be better to increase delta.
 
-![The red line from the true grid configuration shown here is a shorter distance than the delta criterion allows](http://techhouse.org/~nietzsche/gselu/gselu_delta_labeling.png)
+![The red line from the true grid configuration shown here is a shorter distance than the delta criterion allows](http://techhouse.org/~nietzsche/gselu/gselu_delta_labeling.png "The red line from the true grid configuration shown here is a shorter distance than the delta criterion allows")
 
 ##### Adding new points
 See https://github.com/aestrivex/ielu/wiki#creating-new-electrodes above
@@ -279,7 +279,7 @@ Changing the default settings may be necessary. The settings window shows a lot 
 ##### CT threshold
 This controls the threshold used to extract electrodes from the CT image. I haven't figured out a good way to automatically determine this value across images -- some people suggested things like "3 standard deviations above the mean value of the CT image." Unfortunately, the CT images vary extensively in their contrast quality and consequently this type of formula didn't work at all. Consequently, I recommend to check the CT images manually, and pick a value that is lower than the maximum intensity of the electrodes, but higher than almost all of the skull (including lots of noise from the skull at the very least causes the visualization to become cluttered and will often cause the sorting procedure to fail).
 
-![An example of a poor choice of CT threshold](http://techhouse.org/~nietzsche/gselu/gselu_badctthreshold.png)
+![An example of a poor choice of CT threshold](http://techhouse.org/~nietzsche/gselu/gselu_badctthreshold.png "An example of a poor choice of CT threshold")
 
 ##### Number of steps
 This controls the number of iterations used in the snapping algorithm described in (Dykstra et al. 2012). In order to minimize the global cost function described in that paper, I use a simulated annealing algorithm with a specific (currently hard-coded) pretty rapid cooling schedule. This is a little different from the MATLAB implementation described in the paper uses a generic quadratic programming solver. Increasing the number of iterations should increase the robustness of the fit at the cost of the computation time.
