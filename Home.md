@@ -65,28 +65,41 @@ An example of the completed pipeline is shown below:
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_main.png)
 
+Note that the version of the GUI shown above is an older version of the software, and some of the buttons and menus have changed.
+
 As you can see, for this subject the procedure works pretty well. However, there are some minor errors. While the software automatically tries to make corrections for these errors, the main purpose of our program is to find a reasonably good solution quickly, and then provide a powerful interactive GUI to allow the user to quickly identify and correct them.
 
-##### Adding and editing grids and strips
+#### Assigning electrodes to depth leads
+Depth electrodes which have Nx1 geometry can't be detected by the sorting and labeling algorithm.
 
-Where the gui says "edit electrodes from grid", we select the drop down menu and select a grid. When you select a grid, the software will show you which grid it is talking about by indicating the color and geometry of that grid:
+There are some algorithms that exist for identifying the trajectory of depth leads based on the extracranial scattering artifact caused by the leads. In the long term I am considering to apply some of these types of algorithms into ielu eventually, but it is difficult and not the main focus of the software.
+
+Instead depth electrodes should be assigned manually. To do so, the user should click on "add new grid". This tells ielu that there is another lead/grid/strip which has not been previously defined. The software refers to all of these groupings as "grids."
+
+A new grid using a distinct color will appear in the grid menu, shown as follows:
 
 ![](http://techhouse.org/~nietzsche/gselu/gselu_gridchange.png)
 
-When a grid is selected, you can add points to that grid by clicking on them in the 3D image.
+The user selects a particular grid from the drop down menu, and can then click on the electrodes in the 3D view belonging to this lead/grid/strip. They will automatically change color and be added to the program's internal representation of the grid.
 
-The easiest way for me to demonstrate this functionality is with a short video:
+This functionality is best demonstrated with a short video, although note that the video was made with an older version of the software and all the buttons in different places:
 
 https://www.youtube.com/watch?v=E2Ol9snQKEk
 
-Note that the video was made with an older version of the software. The interactive visual elements are basically the same, but the menus are not.
+_Note_ - The first several colors chosen when the user clicks "Add new grid" are hard-coded and provide high contrast between one another. At some point, continuing to add new grids will cause the new grids to have a randomly selected color. It's fairly hard to make this color be dynamically adjustable although I might consider doing so in the future. If you encounter a color that is not a good color for any reason, there is no penalty to ignoring that grid, assigning no electrodes to it, and simply creating and using a different one).
 
-It isn't intended to have the program automatically determine all of the grids and strips in the image. It is useful to have the program determine all NxM subdural grids in the image, but the program __cannot__ locate Nx1 strips automatically. These are -- hopefully -- fairly easy for the user to manually specify.
+##### Editing grids
 
-#### Manually adding grids/strips
-To add a new grid / strip, the user should click on "add new grid", at which point a new grid using a distinct color will appear in the menu, and points can be added to it by clicking on them.
+The sorting and labeling algorithm assigns electrodes to best-fit grids. In some minority of cases, these assignments are wrong and the user has to correct them. The process of making these corrections is very similar to the process described above, of identifying depth leads.
 
-_Note_ - At some point after creating many grids, any new grids you create will have a randomly selected color. If this color is not a good color, simply ignore that grid and create another one).
+First, navigate to the grid in question from the drop-down grid menu. This causes you to assign or remove electrodes from that particular grid. Then click on any electrodes whose grid assignments need to be changed.
+
+#### Creating new electrodes
+
+In some cases the grid assignment process might require you to assign some electrodes to a position where there is currently a blank space.
+
+There are two ways to create new electrodes at a point where the software doesn't currently know there should be an electrode. These are __manual identification from image__ and __linear interpolation__
+
 
 ####Electrode window
 Click on the "examine electrodes" button to open the electrode window.
