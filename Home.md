@@ -124,7 +124,7 @@ Following automatic labeling, it is recommended to inspect the automatically ass
 
 It's important to take note of the labeling specific parameters at the bottom of the electrode localization window. For an explanation of what these parameters do, see below the section on [https://github.com/aestrivex/ielu/wiki#parameters-and-settings]. However, it's important because you might not want them by default to have the same values as the sorting parameters. Because we are more certain about the electrodes to be included in the algorithm, we probably want to reduce the value of delta, to avoid strange looking configurations. But if your grid has odd or aberrant curvature, like the one shown below, it might be better to increase delta.
 
-![](http://techhouse.org/~nietzsche/gselu/gselu_delta_labeling.png)
+![The red line from the true grid configuration shown here is a shorter distance than the delta criterion allows](http://techhouse.org/~nietzsche/gselu/gselu_delta_labeling.png)
 
 #####Adding new points
 It's uncommon for the automated procedure to totally fail to produce reasonable grids (if they did, you'll have to create some manually). But it's not uncommon for its grids to be pretty close, but miss a couple points.
