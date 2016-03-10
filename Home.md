@@ -223,6 +223,19 @@ There are three possible registration settings in the options menu. By default, 
 
 I recommend for the user to look at the CT images in freeview or fslview before running them and guesstimate what is the right zoom factor. A good guesstimate is usually good enough for the program to get it right.
 
+#### Checking the automated registrations
+I highly recommend examining the automated registrations by overlaying the automated registration and the T1 image on top of one another in freeview. This is a critical debugging tool, but also a good sanity check just for the user.
+
+To do this you need to know where the registrations are. The registrations output by ielu are in the following locations:
+* experimental shape correction : `$SUBJECTS_DIR/$SUBJECT/mri/ct_reg/ct_final_resamp_reg.nii.gz`
+* uncorrected MI registration : `$SUBJECTS_DIR/$SUBJECT/mri/ct_nas.nii.gz`
+
+(ct_nas is supposed to stand for Native Anatomical Space since the registration is done to rawavg and not orig).
+
+You can check these registrations like so: `freeview orig.mgz ct_nas.nii.gz`
+
+This will load both images but show one of them on top of the other. You should adjust the opacity of the one on top to make sure they align closely.
+
 ### Snapping the ROIs to the surface
 The algorithms to coregister the CT and MR images are imperfect, even when they work. In order to further correct for registration errors we utilize a snapping procedure described in Dykstra et al. (2012). This procedure is only effective on subdural electrodes placed on the surface, which can be localized as surface coordinates.
 
